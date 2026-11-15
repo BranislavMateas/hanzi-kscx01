@@ -250,6 +250,51 @@ function floatText(t, el) {
   s.className = "float"; s.textContent = t; s.style.left = r.left + r.width / 2 - 20 + "px"; s.style.top = r.top - 10 + "px";
   document.body.appendChild(s); setTimeout(() => s.remove(), 1000);
 }
+// ---------- voice practice in ChatGPT (uses the user's own subscription, no API) ----------
+const SCENES = [["Voľný rozhovor: zoznámenie, rodina, škola, práca", "free small talk: getting to know each other, family, studies, work"],
+  ["Reštaurácia: objednať jedlo, spýtať sa, zaplatiť", "restaurant: you are the waiter, I order food, ask questions and pay"],
+  ["Taxík a cesta: kam idem, koľko to stojí", "taxi and directions: you are the driver or a passer-by, I say where I want to go and ask about price and way"],
+  ["Hotel: check-in, problém s izbou", "hotel: you are the receptionist, I check in and report a small problem with the room"],
+  ["Obchod a trh: ceny, zjednávanie", "shop or market: you are the seller, I ask prices and bargain"],
+  ["Dátum a čas: kedy, koľko je hodín, plány", "dates and time: ask me about days, times, birthdays and plans"]];
+function weakSents(n = 15) {
+  let L = []; try { L = JSON.parse(localStorage.getItem(LOG_KEY) || "[]"); } catch (e) {}
+  const bad = {};
+  for (const [, k, , r] of L.slice(-1500)) if (k.startsWith("s:") && ST[k.slice(2)]) bad[k] = (bad[k] || 0) + (r === 1 ? -1 : 2);
+  return Object.entries(bad).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => ST[k.slice(2)].zh);
+}
+function callPrompt(scene) {
+  const kn = knownTokens(), lexWords = Object.keys(lex).filter(w => kn.has(w));
+  const ws = lexWords.length >= 30 ? lexWords : [...new Set(sents.slice(0, 120).flatMap(s => s.t))];
+  const weak = weakSents();
+  return `You are my Mandarin speaking partner for a voice conversation. I am a beginner (Slovak, I also understand English) and I travel to China in March 2027.
+
+Situation: ${scene}.
+
+Rules:
+- Speak ONLY Mandarin, slowly and clearly, in short sentences (max ~10 characters each), one sentence or question per turn, then wait for me.
+- Use ONLY these words I know (plus numbers and particles like 吗 呢 吧 了 的): ${ws.join("、")}
+- At most one new word per turn. When you use one, add its meaning in Slovak right after it.
+- If I make a mistake, first repeat my sentence correctly in Mandarin, then continue the conversation. Do not lecture.
+- If I say "Slovensky" or "English", explain the last thing briefly in that language, then go back to Mandarin.
+${weak.length ? `- Try to bring up these sentences, I often get them wrong: ${weak.join(" ")}\n` : ""}- When I say "koniec", stop and give me in Slovak: my main mistakes with corrections, and a list of new words (Chinese, pinyin, Slovak).
+
+Start now with a short greeting in Mandarin that fits the situation.`;
+}
+function callSetup() {
+  keyHandler = null;
+  $(`<div class="panel"><h2>📞 Hovor s ChatGPT</h2>
+    <p class="hint">1. Vyber situáciu, prompt sa skopíruje a otvorí sa ChatGPT.<br>2. Vlož ho do nového chatu a odošli.<br>3. V tom istom chate zapni hlasový režim a rozprávaj. Na konci povedz <b>koniec</b>, dostaneš chyby a nové slová.</p>
+    <div class="modes">${SCENES.map(([sk], i) => `<button class="mode" data-i="${i}"><b>${esc(sk)}</b></button>`).join("")}</div>
+    <p class="hint" style="margin-top:20px"><button id="back" style="text-decoration:underline;color:var(--muted)">← späť</button></p></div>`);
+  document.getElementById("back").onclick = home;
+  document.querySelectorAll("[data-i]").forEach(b => b.onclick = async () => {
+    const txt = callPrompt(SCENES[+b.dataset.i][1]);
+    try { await navigator.clipboard.writeText(txt); toast("📋", "Prompt skopírovaný", "Vlož ho do ChatGPT (Ctrl+V)"); }
+    catch (e) { modal(`<textarea style="width:100%;height:300px">${esc(txt)}</textarea>`); return; }
+    window.open("https://chatgpt.com/", "_blank");
+  });
+}
 function toast(i, t, sub = "") {
   const d = document.createElement("div");
   d.className = "toast"; d.innerHTML = `<span class="i">${i}</span><div><b>${esc(t)}</b><small>${esc(sub)}</small></div>`;
@@ -361,6 +406,7 @@ function home() {
     <button class="mode" id="m-ear"><b>👂 Počúvanie</b><span>${noListen() ? "🙉 Vypnuté do " + hhmm(S.noListenUntil) : "Počuješ slovo, vyber znaky"}</span></button>
     <button class="mode" id="m-blind"><b>🫥 Naslepo</b><span>Prázdne plátno, žiadny obrys – len ty a štetec</span></button>
     <button class="mode" id="m-draw"><b>✍️ Písanie</b><span>Nakresli znak prstom alebo myšou · ${S.drawn} nakreslených</span></button>
+    <button class="mode" id="m-call"><b>📞 Hovor s ChatGPT</b><span>Rozhovor nahlas len s tvojimi slovami (cez tvoje predplatné)</span></button>
     <button class="mode" id="m-col"><b>🀄 Zbierka</b><span>${chars.filter(c => tier("c:" + c.c) === 4).length} zlatých · ${Object.keys(S.ach).length}/${ACH.length} odznakov</span></button>
   </div>
 
@@ -389,6 +435,7 @@ function home() {
   document.getElementById("m-words").onclick = () => quiz(shuffle(wpool()).slice(0, 15).map(w => ({k: "w:" + w.id, type: pick(["w-en2zh", "w-zh2en"])})), {free: true});
   document.getElementById("m-ear").onclick = () => quiz(shuffle(wpool()).slice(0, 12).map(w => ({k: "w:" + w.id, type: "w-ear"})), {free: true});
   document.getElementById("m-col").onclick = collection;
+  document.getElementById("m-call").onclick = callSetup;
   const drawMode = blind => { const k = chars.filter(c => charKnown(c.c)); quiz(shuffle(k.length >= 5 ? k : chars.filter(c => c.l === 0)).slice(0, 10).map(c => ({k: "c:" + c.c, type: "draw", blind})), {free: !k.length}); };
   document.getElementById("m-draw").onclick = () => drawMode(false);
   document.getElementById("m-blind").onclick = () => drawMode(true);
