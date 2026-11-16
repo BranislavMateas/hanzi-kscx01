@@ -448,6 +448,9 @@ G c7|Cesta: rozhovor|💬|trip
 你 呢 ？|Nǐ ne?|A ty?|And you?
 你 多大 ？|Nǐ duō dà?|Koľko máš rokov?|How old are you?
 今天 几 号 ？|Jīntiān jǐ hào?|Koľkého je dnes?|What's the date today?
+你 的 房间 是 几 号 ？|Nǐ de fángjiān shì jǐ hào?|Aké číslo má tvoja izba?|What's your room number?
+你 穿 几 号 ？|Nǐ chuān jǐ hào?|Akú veľkosť nosíš?|What size do you wear?
+你 穿 几 号 的 鞋 ？|Nǐ chuān jǐ hào de xié?|Akú veľkosť topánok nosíš?|What shoe size do you wear?
 今天 星期几 ？|Jīntiān xīngqījǐ?|Aký je dnes deň?|What day is it today?
 你 好 吗 ？|Nǐ hǎo ma?|Ako sa máš?|How are you?
 我 很 好 。|Wǒ hěn hǎo.|Mám sa dobre.|I'm fine.
