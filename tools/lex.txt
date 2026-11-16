@@ -110,7 +110,7 @@
 奶奶|nǎinai|stará mama|grandmother
 九月|jiǔyuè|september|September
 十二|shí'èr|dvanásť|twelve
-号|hào|(deň v mesiaci)|(day of the month)
+号|hào|číslo; deň v mesiaci; veľkosť|number; day of the month; size
 星期几|xīngqījǐ|aký deň v týždni|which day of the week
 星期四|xīngqīsì|štvrtok|Thursday
 天|tiān|deň|day
@@ -1101,3 +1101,4 @@ Wi-Fi|wi-fi|Wi-Fi|Wi-Fi
 春节|Chūnjié|čínsky Nový rok (Sviatok jari)|Spring Festival (Chinese New Year)
 快快|kuàikuài|rýchlo, rýchlo|quickly, quickly
 多大|duō dà|koľko (rokov); aký veľký|how old; how big
+鞋|xié|topánky|shoes
