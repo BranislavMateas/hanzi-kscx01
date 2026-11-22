@@ -675,6 +675,315 @@ function sentDistractors(s, n = 3) {
   for (const x of [...near.filter(y => y.g === s.g).slice(0, 2), ...near, ...pool]) { if (out.length >= n) break; if (!seen.has(x.sk)) { seen.add(x.sk); out.push(x); } }
   return out;
 }
+// ---------- build-sentence near-match evaluation ----------
+const B_MONTH = new Set(["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"]);
+const B_DAYPART = new Set(["早上","上午","中午","下午","晚上"]);
+const B_TIME = new Set(["今天","明天","昨天","今年","明年","现在","星期一","星期二","星期三","星期四","星期五","星期六","星期天",
+  "今晚","昨晚","每天","刚才","刚刚","以前","以后","之前","之后","最近","当时", ...B_DAYPART, ...B_MONTH]);
+const B_SUBJ = new Set(["我","你","他","她","它","您","我们","你们","他们","她们","咱们","大家","爸爸","妈妈","哥哥","姐姐","弟弟","妹妹",
+  "老师","学生","朋友","高文中","王朋","李友","白英爱","小高","老板","父母","家人"]);
+const B_SADV_ALT = new Set(["也许","或许","可能","大概","其实","当然","反正","如果","要是","虽然"]);
+const B_SADV_CLOSE = new Set(["本来","原来","最好","好像","似乎","突然","终于"]);
+const B_FIN = new Set(["吗","呢","吧","啊","呀","啦","嘛"]);
+const B_LOC = new Set(["这儿","这里","那儿","那里","哪儿","哪里","北京","上海","中国","香港","美国","欧洲","家","家里","学校","酒店",
+  "房间","医院","超市","商店","公司","办公室","饭馆","外滩","机场","火车站","地铁站"]);
+const B_CONJ_STOP = new Set(["的","了","在","不","没","很","也","都","是","有","吃","喜欢","给","请","去","来","要","想","能","会","可以","把","被","让"]);
+const B_MW = new Set(["个","位","只","本","张","杯","瓶","碗","件","斤","口","条","场","封","具"]);
+const B_VOC = new Set(["小姐","先生","老师","师傅","服务员","老板","伙计","老兄","宝贝","各位","爸","妈","爸爸","妈妈","医生","博士","女士","长官","兄弟","朋友","高文中","王朋","李友","白英爱","小高"]);
+const B_VOC_NO = new Set(["作为","对于","关于","如果","要是","虽然","因为","除了","不管","给","跟","对","向","离","比"]);
+const B_LEAD = new Set(["可是","但是","但","不过","因为","所以","如果","要是","虽然","而且","然后"]);
+const B_CL_NO1 = new Set(["如果","要是","若","虽然","因为","不管","除非","即使","就算","当","只要","请问"]);
+const B_CL_NO2 = new Set(["都","就","才","却","并且","而且","但是","可是","但","不过","所以","然后","否则","不然","也","还","其中","这","那","它","他","她","他们","她们","它们","还是","或者"]);
+const B_CL_DEP = new Set(["也","还","呢","再","先","还是","或者","却","并且","而且","都","就","才","所以","然后","其中"]);
+const B_NUM = /^[零一二两三四五六七八九十百]+$/;
+
+// Synonym groups for distractor substitutions: [tokens, noteFn(used, model)]
+const SYN_GROUPS = [
+  [["但是","可是","但","不过"], (u, m) => `„${u}“ aj „${m}“ znamenajú „ale“ — v tejto vete prirodzenejšie znie „${m}“.`],
+  [["这儿","这里"], (u, m) => `„${u}“ aj „${m}“ znamenajú „tu“ (这儿 je skôr pekinské, 这里 neutrálne).`],
+  [["那儿","那里"], (u, m) => `„${u}“ aj „${m}“ znamenajú „tam“ (那儿 je skôr pekinské, 那里 neutrálne).`],
+  [["哪儿","哪里"], (u, m) => `„${u}“ aj „${m}“ znamenajú „kde“ (哪儿 je skôr pekinské, 哪里 neutrálne).`],
+  [["中文","汉语"], (u, m) => `„${u}“ aj „${m}“ znamenajú čínštinu — obe sú v poriadku.`],
+  [["洗手间","厕所"], (u, m) => `„${u}“ aj „${m}“ znamenajú toaletu (洗手间 je zdvorilejšie, 厕所 hovorovejšie).`],
+  [["可以","能","能够"], (u, m) => `„${u}“ a „${m}“ sú veľmi blízke („môcť“) — v tejto vete sa bežnejšie používa „${m}“.`],
+  [["想","想要","要"], (u, m) => `„${u}“ a „${m}“ sú blízke („chcieť“) — tu znie prirodzenejšie „${m}“ (想 je jemnejšie, 要 priamejšie).`],
+  [["如果","要是","若"], (u, m) => `„${u}“ aj „${m}“ znamenajú „ak“ — v bežnej reči tu lepšie sedí „${m}“.`],
+  [["可能","也许","或许"], (u, m) => `„${u}“ aj „${m}“ znamenajú „možno“ — tu je bežnejšie „${m}“.`],
+  [["一定","肯定","绝对"], (u, m) => `„${u}“ aj „${m}“ vyjadrujú istotu („určite“) — prirodzenejšie tu znie „${m}“.`],
+  [["觉得","认为"], (u, m) => `„${u}“ aj „${m}“ znamenajú „myslieť si“ (觉得 je hovorovejšie, 认为 formálnejšie).`],
+  [["明白","懂","理解"], (u, m) => `„${u}“ aj „${m}“ znamenajú „rozumieť“ — v tejto vete lepšie sedí „${m}“.`],
+  [["看见","看到"], (u, m) => `„${u}“ aj „${m}“ znamenajú „uvidieť“ — obe sú bežné.`],
+  [["听见","听到"], (u, m) => `„${u}“ aj „${m}“ znamenajú „počuť“ — obe sú bežné.`],
+  [["对不起","不好意思","抱歉"], (u, m) => `„${u}“ a „${m}“ sú oboje ospravedlnenia — v tejto situácii lepšie sedí „${m}“.`],
+  [["没关系","没事"], (u, m) => `„${u}“ aj „${m}“ znamenajú „to nevadí / to nič“.`],
+  [["爸爸","爸","父亲"], (u, m) => `„${u}“ aj „${m}“ znamenajú „otec“ — v tejto vete sa hodí „${m}“.`],
+  [["妈妈","妈","母亲"], (u, m) => `„${u}“ aj „${m}“ znamenajú „mama“ — v tejto vete sa hodí „${m}“.`],
+  [["老婆","妻子","太太"], (u, m) => `„${u}“ aj „${m}“ znamenajú „manželka“ — tu prirodzenejšie znie „${m}“.`],
+  [["孩子","小孩"], (u, m) => `„${u}“ aj „${m}“ znamenajú „dieťa“.`],
+  [["女孩","女孩子","姑娘"], (u, m) => `„${u}“ aj „${m}“ znamenajú „dievča“ — v tejto vete je bežnejšie „${m}“.`],
+  [["男孩","男孩子"], (u, m) => `„${u}“ aj „${m}“ znamenajú „chlapec“.`],
+  [["事","事儿","事情"], (u, m) => `„${u}“ aj „${m}“ znamenajú „vec / záležitosť“.`],
+  [["很","非常","真","挺"], (u, m) => `„${u}“ a „${m}“ sú podobné zosilňovače — v tejto vete prirodzenejšie znie „${m}“.`],
+  [["高兴","开心"], (u, m) => `„${u}“ aj „${m}“ znamenajú „šťastný / rád“ — v tejto fráze je bežnejšie „${m}“.`],
+  [["漂亮","美丽"], (u, m) => `„${u}“ aj „${m}“ znamenajú „krásny“ (漂亮 je hovorovejšie).`],
+  [["害怕","怕"], (u, m) => `„${u}“ aj „${m}“ znamenajú „báť sa“.`],
+  [["忘","忘记"], (u, m) => `„${u}“ aj „${m}“ znamenajú „zabudnúť“.`],
+  [["记得","记住"], (u, m) => `„${u}“ a „${m}“ sú blízke („pamätať si“ vs „zapamätať si“) — tu je presnejšie „${m}“.`],
+  [["帮","帮帮","帮助","帮忙"], (u, m) => `„${u}“ aj „${m}“ znamenajú „pomôcť“ — v tejto väzbe lepšie sedí „${m}“.`],
+  [["等","等待","等等"], (u, m) => `„${u}“ aj „${m}“ znamenajú „čakať“ — tu znie prirodzenejšie „${m}“.`],
+  [["用","使用"], (u, m) => `„${u}“ aj „${m}“ znamenajú „použiť“ (用 je hovorovejšie).`],
+  [["办法","方法","方式"], (u, m) => `„${u}“ aj „${m}“ znamenajú „spôsob / riešenie“.`],
+  [["或者","或"], (u, m) => `„${u}“ aj „${m}“ znamenajú „alebo“ (或者 je hovorovejšie).`],
+  [["怎么","怎样","如何"], (u, m) => `„${u}“ aj „${m}“ znamenajú „ako“ (怎么 je najbežnejšie v hovorenej reči).`],
+  [["为什么","为何"], (u, m) => `„${u}“ aj „${m}“ znamenajú „prečo“ (为什么 je hovorové, 为何 knižné).`],
+  [["已经","已"], (u, m) => `„${u}“ aj „${m}“ znamenajú „už“ (已经 je hovorovejšie).`],
+  [["正在","正"], (u, m) => `„${u}“ aj „${m}“ znamenajú „práve“.`],
+  [["刚","刚刚","刚才"], (u, m) => `„${u}“ a „${m}“ sú blízke („práve / pred chvíľou“) — tu lepšie sedí „${m}“.`],
+  [["我们","咱们"], (u, m) => `„${u}“ aj „${m}“ znamenajú „my“ (咱们 zahŕňa aj poslucháča).`],
+  [["你","您"], (u, m) => `„${u}“ a „${m}“ je rozdiel tykanie/vykanie — tu lepšie sedí „${m}“.`],
+  [["谢谢","感谢"], (u, m) => `„${u}“ aj „${m}“ znamenajú „ďakujem“ (谢谢 je bežnejšie).`],
+  [["即使","就算"], (u, m) => `„${u}“ aj „${m}“ znamenajú „aj keby“.`],
+  [["而且","并且"], (u, m) => `„${u}“ aj „${m}“ znamenajú „a navyše / a tiež“.`],
+  [["好像","似乎"], (u, m) => `„${u}“ aj „${m}“ znamenajú „zdá sa“ (好像 je hovorovejšie).`],
+  [["快","快点"], (u, m) => `„${u}“ aj „${m}“ znamenajú „rýchlo / ponáhľaj sa“.`],
+  [["一点","有点"], (u, m) => `„${u}“ a „${m}“ oboje znamenajú „trochu“, ale v čínštine majú iné použitie — lepšie je „${m}“.`],
+  [["一些","些"], (u, m) => `„${u}“ aj „${m}“ znamenajú „niekoľko / nejaké“.`],
+  [["以前","之前"], (u, m) => `„${u}“ aj „${m}“ znamenajú „predtým“.`],
+  [["以后","之后"], (u, m) => `„${u}“ aj „${m}“ znamenajú „potom“.`],
+  [["太好了","太棒了"], (u, m) => `„${u}“ aj „${m}“ znamenajú „super / výborne“.`],
+  [["啊","呀","啦","嘛"], (u, m) => `„${u}“ a „${m}“ sú koncové častice na zmäkčenie tónu — tu znie prirodzenejšie „${m}“.`],
+  [["哦","喔","噢"], (u, m) => `„${u}“ aj „${m}“ znamenajú „aha / ó“.`],
+  [["仍然","还"], (u, m) => `„${u}“ aj „${m}“ znamenajú „stále / ešte“.`],
+  [["否则","不然"], (u, m) => `„${u}“ aj „${m}“ znamenajú „inak“ (不然 je hovorovejšie).`],
+  [["本来","原来"], (u, m) => `„${u}“ a „${m}“ sú blízke („pôvodne“) — tu lepšie sedí „${m}“.`],
+  [["说","讲"], (u, m) => `„${u}“ aj „${m}“ znamenajú „hovoriť / rozprávať“ — tu je bežnejšie „${m}“.`],
+];
+const SYN_MAP = new Map();
+for (const g of SYN_GROUPS) for (const w of g[0]) SYN_MAP.set(w, g);
+function synNote(u, m) {
+  const g = SYN_MAP.get(u);
+  return g && g[0].includes(m) ? g[1](u, m) : null;
+}
+
+function splitClauses(s) {
+  const parts = s.zh.split(/[，。？！；]/).filter(Boolean);
+  if (parts.length <= 1) return [s.t];
+  const out = []; let cur = [], acc = "", pi = 0;
+  for (const tok of s.t) {
+    cur.push(tok); acc += tok;
+    if (pi < parts.length && acc === parts[pi]) { out.push(cur); cur = []; acc = ""; pi++; }
+  }
+  if (cur.length) out.push(cur);
+  return pi === parts.length ? out : [s.t];
+}
+
+function buildVariants(s) {
+  const t = s.t, exact = t.join(""), clauses = splitClauses(s), map = new Map();
+  const add = (arr, kind, note) => {
+    const k = arr.join("");
+    if (k !== exact && !map.has(k)) map.set(k, {kind, note});
+  };
+  const clauseStarts = new Set();
+  for (let off = 0, ci = 0; ci < clauses.length; ci++) { clauseStarts.add(off); off += clauses[ci].length; }
+
+  for (let ci = 0; ci < clauses.length; ci++) {
+    const cl = clauses[ci], pre = clauses.slice(0, ci).flat(), post = clauses.slice(ci + 1).flat();
+    const off = cl.length > 3 && B_LEAD.has(cl[0]) ? 1 : 0;
+    const head = cl.slice(0, off), body = cl.slice(off);
+    const fin = body.length && B_FIN.has(body[body.length - 1]) ? 1 : 0;
+    const tail = fin ? body.slice(-1) : [];
+
+    // 1. Time+ <-> Subject at clause start
+    let ti = 0;
+    while (ti < body.length && B_TIME.has(body[ti])) ti++;
+    const dateStart = ti === 1 && B_MONTH.has(body[0]) && ti < body.length && (B_NUM.test(body[ti]) || body[ti] === "号" || body[ti] === "天");
+    if (ti > 0 && !dateStart && ti < body.length && B_SUBJ.has(body[ti])) {
+      add([...pre, ...head, body[ti], ...body.slice(0, ti), ...body.slice(ti + 1), ...post], "alt",
+        "Čas môže v čínštine stáť pred podmetom aj za ním — obe poradia sú správne.");
+    } else if (body.length >= 3 && B_SUBJ.has(body[0])) {
+      let tj = 1;
+      while (tj < body.length && B_TIME.has(body[tj])) tj++;
+      const dateAfter = tj === 2 && B_MONTH.has(body[1]) && tj < body.length && (B_NUM.test(body[tj]) || body[tj] === "号");
+      if (tj > 1 && !dateAfter && tj < body.length && body[tj] !== "的") {
+        add([...pre, ...head, ...body.slice(1, tj), body[0], ...body.slice(tj), ...post], "alt",
+          "Čas môže v čínštine stáť pred podmetom aj za ním — obe poradia sú správne.");
+      }
+    }
+
+    // 2. Big-to-small clock/time order reversed (e.g. 晚上七点 -> 七点晚上, 星期四几点 -> 几点星期四)
+    if (ti > 0 && !dateStart && ti < body.length && body.includes("点") && !body.some(x => B_SUBJ.has(x))) {
+      add([...pre, ...head, ...body.slice(ti, body.length - fin), ...body.slice(0, ti), ...tail, ...post], "close",
+        "V čínštine ide čas od najväčšej jednotky po najmenšiu (napr. najprv časť dňa, až potom hodina).");
+    }
+
+    // 3. Time adverbial placed at end of clause (Slovak word order)
+    const isDateOrClock = body.includes("号") || body.includes("星期几") || (body.includes("点") && !body.some(x => B_SUBJ.has(x)));
+    if (!isDateOrClock && !dateStart) {
+      if (ti > 0 && ti < body.length && body[ti] !== "是" && body[ti] !== "的" && body.length - ti - fin >= 2) {
+        add([...pre, ...head, ...body.slice(ti, body.length - fin), ...body.slice(0, ti), ...tail, ...post], "close",
+          "Časové výrazy patria v čínštine na začiatok vety (pred alebo hneď za podmet), nie na koniec.");
+      }
+      if (body.length >= 3 && B_SUBJ.has(body[0])) {
+        let tj = 1;
+        while (tj < body.length && B_TIME.has(body[tj])) tj++;
+        const dateAfter = tj === 2 && B_MONTH.has(body[1]) && tj < body.length && (B_NUM.test(body[tj]) || body[tj] === "号");
+        if (tj > 1 && !dateAfter && tj < body.length && body[tj] !== "是" && body[tj] !== "的" && body.length - tj - fin >= 1) {
+          add([...pre, ...head, body[0], ...body.slice(tj, body.length - fin), ...body.slice(1, tj), ...tail, ...post], "close",
+            "Časové výrazy patria v čínštine na začiatok vety (pred alebo hneď za podmet), nie na koniec.");
+        }
+      }
+    }
+
+    // 4. Sentential adverb / conjunction <-> Subject
+    if (body.length >= 3) {
+      const a0 = B_SADV_ALT.has(body[0]) ? "alt" : B_SADV_CLOSE.has(body[0]) ? "close" : null;
+      const a1 = B_SADV_ALT.has(body[1]) ? "alt" : B_SADV_CLOSE.has(body[1]) ? "close" : null;
+      if (a0 && B_SUBJ.has(body[1])) {
+        add([...pre, ...head, body[1], body[0], ...body.slice(2), ...post], a0,
+          a0 === "alt" ? "Aj toto poradie je v čínštine prirodzené." : `Slovo „${body[0]}“ sa v tejto vete lepšie hodí pred podmet.`);
+      } else if (B_SUBJ.has(body[0]) && a1) {
+        add([...pre, ...head, body[1], body[0], ...body.slice(2), ...post], a1,
+          a1 === "alt" ? "Aj toto poradie je v čínštine prirodzené." : `Slovo „${body[1]}“ znie prirodzenejšie za podmetom.`);
+      }
+    }
+
+    // 5. 可以 [X] 吗 <-> [X] 可以 吗
+    if (body.length >= 3 && body[body.length - 1] === "吗") {
+      const ki = body.indexOf("可以");
+      if (ki >= 0 && ki <= 1 && ki < body.length - 2 && (ki === 0 || B_SUBJ.has(body[0]) || B_LOC.has(body[0]))) {
+        add([...pre, ...head, ...body.slice(0, ki), ...body.slice(ki + 1, -1), "可以", "吗", ...post], "alt",
+          "Obe podoby otázky s 可以…吗 sú v bežnej čínštine prirodzené.");
+      } else if (ki === body.length - 2 && ki >= 1) {
+        add([...pre, ...head, "可以", ...body.slice(0, ki), "吗", ...post], "alt",
+          "Obe podoby otázky s 可以…吗 sú v bežnej čínštine prirodzené.");
+        if (B_SUBJ.has(body[0]) && ki >= 2) {
+          add([...pre, ...head, body[0], "可以", ...body.slice(1, ki), "吗", ...post], "alt",
+            "Obe podoby otázky s 可以…吗 sú v bežnej čínštine prirodzené.");
+        }
+      }
+    }
+
+    // 6. 在 + LOC + verb <-> verb + 在 + LOC, and 住 在 X <-> 在 X 住
+    for (let zi = 0; zi < body.length; zi++) {
+      if (body[zi] === "在" && zi + 2 < body.length && B_LOC.has(body[zi + 1])) {
+        const vp = body.slice(zi + 2, body.length - fin);
+        if (vp.length) add([...pre, ...head, ...body.slice(0, zi), ...vp, "在", body[zi + 1], ...tail, ...post], "close",
+          "Miesto s 在 patrí v čínštine zvyčajne pred sloveso (在 + miesto + dej), nie až na koniec.");
+      }
+      if (body[zi] === "住" && zi + 2 < body.length && body[zi + 1] === "在") {
+        const lp = body.slice(zi + 2, body.length - fin);
+        if (lp.length) add([...pre, ...head, ...body.slice(0, zi), "在", ...lp, "住", ...tail, ...post], "alt",
+          "Pri slovese 住 (bývať) sú v čínštine bežné obe poradia (住在… aj 在…住).");
+      }
+    }
+  }
+
+  // 7. Sentence-level …，可以吗？ <-> 可以…吗？ (handles comma before 可以吗)
+  if (t.length >= 3 && t[t.length - 2] === "可以" && t[t.length - 1] === "吗") {
+    add(["可以", ...t.slice(0, -2), "吗"], "alt", "Obe podoby otázky s 可以…吗 sú v bežnej čínštine prirodzené.");
+    if (B_SUBJ.has(t[0]) && t.length >= 4) {
+      add([t[0], "可以", ...t.slice(1, -2), "吗"], "alt", "Obe podoby otázky s 可以…吗 sú v bežnej čínštine prirodzené.");
+    }
+  }
+
+  // 8. Polite 请 / 请问 placement
+  if (t[0] === "请" || t[0] === "请问") {
+    const fin = B_FIN.has(t[t.length - 1]) ? 1 : 0;
+    add([...t.slice(1, t.length - fin), t[0], ...(fin ? t.slice(-1) : [])], "close",
+      `Zdvorilostné „${t[0]}“ patrí v čínštine na začiatok vety.`);
+    if (t[0] === "请" && t.length >= 3 && B_SUBJ.has(t[1])) {
+      add([t[1], "请", ...t.slice(2)], "close", "Zdvorilostné „请“ patrí v čínštine hneď na začiatok vety.");
+    }
+  }
+
+  // 8. Vocative at start -> end
+  if (clauses.length >= 2 && clauses[0].length <= 2 && clauses[0].some(x => B_VOC.has(x)) && !B_VOC_NO.has(clauses[0][0])) {
+    add([...clauses.slice(1).flat(), ...clauses[0]], "close",
+      "Oslovenie sa v čínštine zvyčajne dáva na začiatok vety.");
+  }
+
+  // 9. Symmetric 和 / 还是 / 或者
+  for (let idx = 1; idx < t.length - 1; idx++) {
+    const tok = t[idx];
+    if (tok !== "和" && tok !== "还是" && tok !== "或者") continue;
+    const L = t[idx - 1], R = t[idx + 1];
+    const inEnum = tok === "和" && s.zh.includes("、");
+    const mwBefore = idx >= 2 && B_MW.has(t[idx - 2]);
+    const afterComma = clauseStarts.has(idx);
+    const bad1 = inEnum || mwBefore || L === R || B_CONJ_STOP.has(L) || B_CONJ_STOP.has(R)
+      || (idx + 2 < t.length && t[idx + 2] === L) || (idx >= 2 && t[idx - 2] === R) || (idx >= 2 && t[idx - 2] === "的")
+      || (tok === "和" && idx + 2 < t.length && B_SUBJ.has(R) && B_SUBJ.has(t[idx + 2]))
+      || (afterComma && idx + 1 < t.length - 1);
+    if (!bad1) {
+      add([...t.slice(0, idx - 1), R, tok, L, ...t.slice(idx + 2)], "alt",
+        `Poradie okolo spojky „${tok}“ je rovnocenné — obe verzie sú správne.`);
+    }
+    if (tok === "还是" || tok === "或者") {
+      const maxk = Math.min(idx, t.length - idx - 1, 4);
+      for (let k = 2; k <= maxk; k++) {
+        const Lp = t.slice(idx - k, idx), Rp = t.slice(idx + 1, idx + 1 + k);
+        const full = idx === k && idx + 1 + k === t.length;
+        if (Lp.join("") !== Rp.join("") && (Lp[0] === Rp[0] || Lp[k - 1] === Rp[k - 1] || full)) {
+          add([...t.slice(0, idx - k), ...Rp, tok, ...Lp, ...t.slice(idx + 1 + k)], "alt",
+            `Poradie okolo spojky „${tok}“ je rovnocenné — obe verzie sú správne.`);
+        }
+      }
+    }
+  }
+
+  // 10. Safe swap of two independent clauses
+  if (clauses.length === 2 && clauses[0].length >= 3 && clauses[1].length >= 3) {
+    const [c1, c2] = clauses;
+    if (!B_CL_NO1.has(c1[0]) && !B_CL_NO2.has(c2[0]) && ![...c1, ...c2].some(x => B_CL_DEP.has(x))) {
+      add([...c2, ...c1], "close", "Poradie týchto dvoch častí vety sa dá prehodiť, vzorová veta však znie prirodzenejšie.");
+    }
+  }
+
+  // Fallback to explicit s.alt from data
+  if (s.alt && s.alt !== exact && !map.has(s.alt)) {
+    map.set(s.alt, {kind: "alt", note: "Aj toto poradie je v čínštine v poriadku."});
+  }
+  return map;
+}
+
+function checkBuild(s, picked) {
+  const exact = s.t.join("");
+  if (picked.join("") === exact) return {ok: true};
+
+  // Compare token multisets to detect up to 1 synonym substitution (from distractors)
+  const cnt = {};
+  for (const x of s.t) cnt[x] = (cnt[x] || 0) + 1;
+  const extraU = [];
+  for (const x of picked) { if (cnt[x] > 0) cnt[x]--; else extraU.push(x); }
+  const missM = [];
+  for (const x in cnt) for (let i = 0; i < cnt[x]; i++) missM.push(x);
+
+  let candidates = [{arr: picked, syn: null}];
+  if (extraU.length === 1 && missM.length === 1) {
+    const note = synNote(extraU[0], missM[0]);
+    if (!note) return {ok: false};
+    candidates = [];
+    for (let i = 0; i < picked.length; i++) {
+      if (picked[i] === extraU[0]) {
+        const copy = [...picked]; copy[i] = missM[0];
+        candidates.push({arr: copy, syn: note});
+      }
+    }
+  } else if (extraU.length || missM.length) {
+    return {ok: false};
+  }
+
+  let variants = null;
+  for (const c of candidates) {
+    const joined = c.arr.join("");
+    if (joined === exact) return {ok: true, near: true, kind: "close", note: c.syn};
+    variants = variants || buildVariants(s);
+    const v = variants.get(joined);
+    if (v) return {ok: true, near: true, kind: c.syn ? "close" : v.kind, note: c.syn ? `${c.syn} ${v.note}` : v.note};
+  }
+  return {ok: false};
+}
+
 function renderSent(item) {
   const s = ST[item.k.slice(2)];
   if (noListen() && item.type === "s-ear") item.type = "s-read";
@@ -700,7 +1009,7 @@ function renderSent(item) {
     const box = S.srs[item.k]?.box || 0;
     const extra = box >= 3 ? shuffle(Object.keys(lex).filter(x => !s.t.includes(x) && x !== "Wi-Fi")).slice(0, 2) : [];
     const ear = t === "s-build-ear";
-    return {...base, opts: [], build: {tiles: shuffle([...s.t, ...extra]), need: s.t.length, ok: [s.t.join(""), s.alt].filter(Boolean)}, custom: true, autoplay: ear,
+    return {...base, opts: [], build: {s, ear, tiles: shuffle([...s.t, ...extra]), need: s.t.length}, custom: true, autoplay: ear,
       q: `${ear ? `<div class="center" style="margin:18px 0 6px"><button class="play" id="rep" style="font-size:20px;padding:12px 22px">🔊 ešte raz</button></div><p class="hint">Poskladaj, čo počuješ</p>` : `<div class="prompt ssk">${esc(s.sk)}${trEn(s)}</div><p class="hint">Poskladaj vetu po čínsky</p>`}
         <div class="slots zh" id="slots"></div><div class="tiles" id="tiles"></div>
         <p class="center" style="margin:12px 0 0"><button class="btn" id="chk" disabled>Skontrolovať</button></p>`};
@@ -779,13 +1088,15 @@ function quiz(items, opt = {}) {
     const nl = document.getElementById("nolisten"); if (nl) nl.onclick = () => { setNoListen(true); show(); };
     if (r.autoplay) play(r.audio);
     let done = false;
-    const answer = (j, drawOk) => {
+    const answer = (j, res) => {
       if (done) return; done = true;
-      const custom = r.draw || r.custom, btns = document.querySelectorAll(".opt"), idk = j === -1, ok = idk ? false : custom ? drawOk : r.opts[j].ok;
+      const custom = r.draw || r.custom, btns = document.querySelectorAll(".opt"), idk = j === -1;
+      const near = !idk && res && typeof res === "object" && res.near ? res : null;
+      const ok = idk ? false : custom ? (typeof res === "object" && res !== null ? !!res.ok : !!res) : r.opts[j].ok;
       document.getElementById("idk")?.remove();
       const el = r.draw ? document.getElementById("draw") : r.build ? document.getElementById("slots") : r.speak ? document.getElementById("card") : btns[j];
       if (r.draw) { el.classList.add(ok ? "ok" : "bad"); S.drawn++; }
-      if (r.build) { el.classList.add(ok ? "ok" : "bad"); document.getElementById("chk")?.remove(); document.getElementById("tiles").remove(); }
+      if (r.build) { el.classList.add(near ? "near" : ok ? "ok" : "bad"); el.querySelectorAll(".tile").forEach(b => b.disabled = true); document.getElementById("chk")?.remove(); document.getElementById("tiles").remove(); }
       if (r.speak) document.getElementById("reveal")?.parentElement.remove();
       btns.forEach((b, x) => { b.disabled = true; if (r.opts[x].ok) b.classList.add("ok"); });
       let rate = false;
@@ -804,7 +1115,14 @@ function quiz(items, opt = {}) {
         else if (!retry.has(item.k)) { retry.add(item.k); items.push({...item}); }
       }
       cb.innerHTML = comboHtml();
-      fb.className = "fb show " + (r.speak && ok ? "" : ok ? "ok" : "bad"); fb.innerHTML = (r.speak && ok ? "" : ok ? "✓ " : idk ? "🤷 Správne je: " : "✗ ") + r.fb;
+      fb.className = "fb show " + (r.speak && ok ? "" : near ? "near" : ok ? "ok" : "bad");
+      if (near) {
+        const head = r.build?.ear ? "✓ Uznané (v nahrávke zaznelo iné znenie)" : near.kind === "alt" ? "✓ Uznané" : "✓ Uznané — v Číne by ti rozumeli";
+        const sub = r.build?.ear ? "V nahrávke:" : near.kind === "alt" ? "Vzorová veta:" : "Prirodzenejšie je:";
+        fb.innerHTML = `<div class="tip"><b>${head}</b><br>${esc(near.note)}<small>${sub}</small></div>${r.fb}`;
+      } else {
+        fb.innerHTML = (r.speak && ok ? "" : ok ? "✓ " : idk ? "🤷 Správne je: " : "✗ ") + r.fb;
+      }
       if (r.s) wirePlays();
       play(r.audio, 180);
       checkAch();
@@ -838,7 +1156,7 @@ function quiz(items, opt = {}) {
         tilesEl.querySelectorAll(".tile").forEach(b => b.onclick = () => { if (placed.length < r.build.need + 2) { placed.push(+b.dataset.j); draw(); } });
       };
       draw();
-      const check = () => answer(null, r.build.ok.includes(placed.map(j => r.build.tiles[j]).join("")));
+      const check = () => answer(null, checkBuild(r.build.s, placed.map(j => r.build.tiles[j])));
       chk.onclick = check;
       buildKey = e => {
         if (e.key >= "1" && e.key <= "9") { const j = +e.key - 1; if (j < r.build.tiles.length && !placed.includes(j)) { placed.push(j); draw(); } }
