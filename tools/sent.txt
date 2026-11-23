@@ -413,6 +413,9 @@ G c3|Cesta: nákupy a platenie|💴|trip
 这个 多少 钱 ？|Zhège duōshao qián?|Koľko stojí toto?|How much is this?
 一共 多少 钱 ？|Yígòng duōshao qián?|Koľko to je spolu?|How much is it altogether?
 太 贵 了 ！|Tài guì le!|To je príliš drahé!|That's too expensive!
+这个 很 贵 。|Zhège hěn guì.|Toto je drahé.|This is expensive.
+非常 贵 ！|Fēicháng guì!|Veľmi drahé!|Very expensive!
+这个 真 贵 啊 ！|Zhège zhēn guì a!|Toto je ale drahé!|This is really expensive!
 便宜 一点 ， 可以 吗 ？|Piányi yìdiǎn, kěyǐ ma?|Môžete mi trochu zľaviť?|Could you make it a little cheaper?
 五十 块 ， 可以 吗 ？|Wǔshí kuài, kěyǐ ma?|Päťdesiat juanov, dá sa?|Fifty yuan, okay?
 一百 块 。|Yìbǎi kuài.|Sto juanov.|One hundred yuan.
