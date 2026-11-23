@@ -62,6 +62,8 @@ for z,_,_ in wds:
 fc=[ch for ch in need if ch in tab and first.get(ch,'')[:1]=='f']
 for n,ch in enumerate(fc):first[ch]=f'z{n//40}'
 for i in range((len(fc)+39)//40):names[f'z{i}']=f'Top 1000 · {i+1}';order.append(f'z{i}')
+# later textbook lessons go after the z lessons so published lesson indexes stay put
+for x,n in [('t4','L4: Záľuby')]:names[x]=n;order.append(x)
 lessons=[]
 for g2 in order:
     if any(v==g2 for v in first.values()):lessons.append(g2)
@@ -76,8 +78,11 @@ try:prev=json.loads(re.sub(r'^const DATA=|;\s*$','',open('../data.js',encoding='
 except OSError:prev=None
 if prev:
     cur={c['c']:c for c in data['chars']}
-    data['chars']=[dict(cur[c['c']],l=c['l']) for c in prev['chars'] if c['c'] in cur]+[c for c in data['chars'] if c['c'] not in {p['c'] for p in prev['chars']}]
-    if len(prev['lessons'])>len(data['lessons']):data['lessons']=prev['lessons']
+    # keep the published lesson list; new lesson names are appended and new chars remapped by name
+    L=list(prev['lessons'])+[n for n in data['lessons'] if n not in prev['lessons']]
+    old={p['c'] for p in prev['chars']}
+    data['chars']=[dict(cur[c['c']],l=c['l']) for c in prev['chars'] if c['c'] in cur]+[dict(c,l=L.index(data['lessons'][c['l']])) for c in data['chars'] if c['c'] not in old]
+    data['lessons']=L
 hz={w['zh'] for w in data['words']}
 wid=1800000000000
 for z,py,en in wds:

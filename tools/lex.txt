@@ -62,7 +62,7 @@
 美国|Měiguó|Amerika|America
 纽约|Niǔyuē|New York|New York
 高文中|Gāo Wénzhōng|Gao Wenzhong (meno)|Gao Wenzhong (name)
-那|nà|tamto|that
+那|nà|tamto; tak teda|that; in that case
 的|de|(privlastnenie)|(possessive)
 照片|zhàopiàn|fotka|photo
 爸爸|bàba|otec|dad
@@ -333,7 +333,7 @@ Wi-Fi|wi-fi|Wi-Fi|Wi-Fi
 警察|jǐngchá|polícia|police
 找不到|zhǎo bu dào|nevedieť nájsť|can't find
 找|zhǎo|hľadať|look for
-打|dǎ|(telefonovať)|(make a call)
+打|dǎ|hrať (loptu); (telefonovať)|play (ball); (make a call)
 电话|diànhuà|telefón|phone
 比|bǐ|v porovnaní s|compared to
 昨天|zuótiān|včera|yesterday
@@ -342,7 +342,7 @@ Wi-Fi|wi-fi|Wi-Fi|Wi-Fi
 觉得|juéde|myslieť si|think; feel
 时候|shíhou|čas; kedy|time; when
 爱|ài|ľúbiť|love
-只|zhī|(počítadlo zvierat)|(measure word: animals)
+只|zhī; zhǐ|(počítadlo zvierat); iba|(measure word: animals); only
 猫|māo|mačka|cat
 狗|gǒu|pes|dog
 电影|diànyǐng|film|movie
@@ -813,7 +813,7 @@ Wi-Fi|wi-fi|Wi-Fi|Wi-Fi
 简单|jiǎndān|jednoduchý|simple
 能够|nénggòu|byť schopný|be able to
 昨晚|zuówǎn|včera večer|last night
-跳|tiào|skákať|jump
+跳|tiào|skákať; tancovať (tanec)|jump; do (a dance)
 秘密|mìmì|tajomstvo|secret
 战争|zhànzhēng|vojna|war
 其中|qízhōng|medzi nimi|among them
@@ -1102,3 +1102,22 @@ Wi-Fi|wi-fi|Wi-Fi|Wi-Fi
 快快|kuàikuài|rýchlo, rýchlo|quickly, quickly
 多大|duō dà|koľko (rokov); aký veľký|how old; how big
 鞋|xié|topánky|shoes
+周末|zhōumò|víkend|weekend
+打球|dǎ qiú|hrať loptové hry|play ball
+球|qiú|lopta; zápas|ball; ball game
+唱歌|chàng gē|spievať|sing (a song)
+歌|gē|pieseň|song
+舞|wǔ|tanec|dance
+有的|yǒude|niektorý|some
+常常|chángcháng|často|often
+外国|wàiguó|cudzina; zahraničný|foreign country; foreign
+好久|hǎojiǔ|dlho|a long time
+算了|suàn le|nechaj tak; zabudni na to|forget it; never mind
+小王|Xiǎo Wáng|Wang (familiárne „malý Wang“)|Little Wang
+觉|jiào|spánok|sleep (noun)
+画画儿|huà huàr|maľovať; kresliť|paint; draw
+下棋|xià qí|hrať šach|play chess
+上网|shàng wǎng|byť na internete|go online
+聊天儿|liáo tiānr|četovať; kecať|chat
+游戏机|yóuxìjī|herná konzola|video game console
+逛街|guàng jiē|chodiť po obchodoch|go window shopping
