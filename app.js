@@ -10,7 +10,7 @@ const NEW_SENT_ROUND = 5, NEW_SENT_DAY = 15, MIX_WINDOW = 30, TRIP = new Date(20
 
 // ---------- state ----------
 const S = Object.assign({srs: {}, xp: 0, streak: 0, last: "", today: "", done: 0, best: 0, ach: {}, crowns: {},
-  freeze: 0, chest: "", maxCombo: 0, perfects: 0, mute: false, speedRuns: 0, drawn: 0, drawPerfect: 0, noListenUntil: 0, studySecs: 0},
+  freeze: 0, chest: "", maxCombo: 0, perfects: 0, mute: false, speedRuns: 0, drawn: 0, drawPerfect: 0, noListenUntil: 0, studySecs: 0, speed: 1},
   JSON.parse(localStorage.getItem("hanzi-kscx01") || "{}"));
 // one-time fix: drop items saved by the old bug (marked learned but never tested => due still 0)
 if (!S.fixUntested) { for (const k in S.srs) if (S.srs[k].due === 0) delete S.srs[k]; S.fixUntested = 1; localStorage.setItem("hanzi-kscx01", JSON.stringify(S)); }
@@ -335,9 +335,10 @@ function setNoListen(on) {
   S.noListenUntil = on ? Date.now() + 3600e3 : 0; save();
   toast(on ? "🙉" : "🎧", on ? "Bez počúvania do " + hhmm(S.noListenUntil) : "Počúvanie zapnuté", on ? "Žiadne otázky na počúvanie a zvuk sa neprehrá sám" : "");
 }
-function play(file, delay = 0, force = false, rate = 1) {
+const SPEEDS = [1, .85, .7];
+function play(file, delay = 0, force = false, rate = S.speed || 1) {
   if (!force && noListen()) return;
-  setTimeout(() => { try { audio && audio.pause(); audio = new Audio("audio/" + file); audio.playbackRate = rate; audio.play().catch(() => {}); } catch {} }, delay);
+  setTimeout(() => { try { audio && audio.pause(); audio = new Audio("audio/" + file); audio.playbackRate = Math.min(rate, S.speed || 1); audio.play().catch(() => {}); } catch {} }, delay);
 }
 const examples = c => words.filter(w => w.zh.includes(c)).sort((a, b) => a.zh.length - b.zh.length).slice(0, 4);
 let keyHandler = null;
@@ -374,6 +375,7 @@ function home() {
       <span class="pill ${st ? "hot" : ""}" title="dni v rade">🔥 ${st}${S.freeze ? ` <span title="zmrazenie série">❄️${S.freeze}</span>` : ""}</span>
       <span class="pill xp">✦ ${S.xp}</span>
       <button class="pill ${noListen() ? "hot" : ""}" id="nlt" title="${noListen() ? "Bez počúvania – klikni pre zapnutie" : "Teraz nemôžem počúvať (na 1 hodinu)"}">${noListen() ? "🙉 do " + hhmm(S.noListenUntil) : "🎧"}</button>
+      <button class="pill" id="spd" title="rýchlosť počúvania (klikni pre zmenu)">${(S.speed || 1) < 1 ? "🐢 " + Math.round(S.speed * 100) + " %" : "⏩ 100 %"}</button>
       <button class="pill" id="mute" title="zvukové efekty">${S.mute ? "🔇" : "🔊"}</button>
     </div>
   </header>
@@ -423,6 +425,7 @@ function home() {
   go.onclick = smartSession;
   mute.onclick = () => { S.mute = !S.mute; save(); home(); };
   nlt.onclick = () => { setNoListen(!noListen()); home(); };
+  spd.onclick = () => { S.speed = SPEEDS[(SPEEDS.indexOf(S.speed || 1) + 1) % SPEEDS.length]; save(); home(); };
   if (window.chest && S.chest !== S.today) chest.onclick = openChest;
   if (tz) tease.onclick = () => learnFlow([tz.c]);
   document.querySelectorAll(".lesson").forEach(b => b.onclick = () => lessonView(+b.dataset.l));
@@ -624,9 +627,9 @@ function shadow(list, back = home) {
   const stop = () => { run = false; clearTimeout(timer); audio && audio.pause(); back(); };
   const say = (s, then) => {
     audio && audio.pause();
-    audio = new Audio("audio/" + s.a);
+    audio = new Audio("audio/" + s.a); audio.playbackRate = S.speed || 1;
     let fired = false;
-    const go = () => { if (fired || !run) return; fired = true; then((audio.duration || 2) * 1000); };
+    const go = () => { if (fired || !run) return; fired = true; then((audio.duration || 2) * 1000 / audio.playbackRate); };
     audio.onended = go; audio.onerror = go;
     audio.play().catch(go);
   };
