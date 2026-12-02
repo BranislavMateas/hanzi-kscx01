@@ -685,8 +685,12 @@ const B_TIME = new Set(["今天","明天","昨天","今年","明年","现在","�
   "今晚","昨晚","每天","刚才","刚刚","以前","以后","之前","之后","最近","当时", ...B_DAYPART, ...B_MONTH]);
 const B_SUBJ = new Set(["我","你","他","她","它","您","我们","你们","他们","她们","咱们","大家","爸爸","妈妈","哥哥","姐姐","弟弟","妹妹",
   "老师","学生","朋友","高文中","王朋","李友","白英爱","小高","老板","父母","家人"]);
-const B_SADV_ALT = new Set(["也许","或许","可能","大概","其实","当然","反正","如果","要是","虽然"]);
+const B_SADV_ALT = new Set(["也许","或许","可能","大概","其实","当然","反正","为什么","如果","要是","虽然"]);
 const B_SADV_CLOSE = new Set(["本来","原来","最好","好像","似乎","突然","终于"]);
+const B_TIME_PHRASES = [["周末"],["这个","周末"],["下","个","星期"],["什么","时候"],["每","天"]];
+const B_SUBJ_NOUN = new Set(["小王","天气","情况","生意"]);
+const B_TITLE = new Set(["先生","小姐","老师","医生","律师"]);
+const B_TADV = new Set(["为什么","可能","也许","或许","大概"]);
 const B_FIN = new Set(["吗","呢","吧","啊","呀","啦","嘛"]);
 const B_LOC = new Set(["这儿","这里","那儿","那里","哪儿","哪里","北京","上海","中国","香港","美国","欧洲","家","家里","学校","酒店",
   "房间","医院","超市","商店","公司","办公室","饭馆","外滩","机场","火车站","地铁站"]);
@@ -780,18 +784,40 @@ function splitClauses(s) {
   return pi === parts.length ? out : [s.t];
 }
 
+// Index just past the time expression starting at i (i itself if there is none)
+function timeEnd(a, i) {
+  const start = i;
+  for (;;) {
+    const p = B_TIME_PHRASES.find(p => p.every((x, k) => a[i + k] === x));
+    if (p) i += p.length;
+    else if (B_TIME.has(a[i])) i++;
+    else break;
+  }
+  if (i > start && B_NUM.test(a[i] || "") && a[i + 1] === "点") {
+    i += 2;
+    if (a[i] === "半") i++;
+  }
+  return i;
+}
+// Index just past the subject starting at i (i itself if there is none)
+function subjEnd(a, i) {
+  if (B_SUBJ.has(a[i]) || B_SUBJ_NOUN.has(a[i])) return i + 1;
+  return B_TITLE.has(a[i + 1]) && ["王","李","白","高"].includes(a[i]) ? i + 2 : i;
+}
+
 function buildVariants(s) {
   const t = s.t, exact = t.join(""), clauses = splitClauses(s), map = new Map();
   const add = (arr, kind, note) => {
     const k = arr.join("");
     if (k !== exact && !map.has(k)) map.set(k, {kind, note});
   };
+  const swaps = []; // per clause: time/subject swapped version, or null
   const clauseStarts = new Set();
   for (let off = 0, ci = 0; ci < clauses.length; ci++) { clauseStarts.add(off); off += clauses[ci].length; }
 
   for (let ci = 0; ci < clauses.length; ci++) {
     const cl = clauses[ci], pre = clauses.slice(0, ci).flat(), post = clauses.slice(ci + 1).flat();
-    const off = cl.length > 3 && B_LEAD.has(cl[0]) ? 1 : 0;
+    const off = cl.length > 3 && (B_LEAD.has(cl[0]) || cl[0] === "那" && (subjEnd(cl, 1) > 1 || timeEnd(cl, 1) > 1)) ? 1 : 0;
     const head = cl.slice(0, off), body = cl.slice(off);
     const fin = body.length && B_FIN.has(body[body.length - 1]) ? 1 : 0;
     const tail = fin ? body.slice(-1) : [];
@@ -800,17 +826,37 @@ function buildVariants(s) {
     let ti = 0;
     while (ti < body.length && B_TIME.has(body[ti])) ti++;
     const dateStart = ti === 1 && B_MONTH.has(body[0]) && ti < body.length && (B_NUM.test(body[ti]) || body[ti] === "号" || body[ti] === "天");
-    if (ti > 0 && !dateStart && ti < body.length && B_SUBJ.has(body[ti])) {
-      add([...pre, ...head, body[ti], ...body.slice(0, ti), ...body.slice(ti + 1), ...post], "alt",
-        "Čas môže v čínštine stáť pred podmetom aj za ním — obe poradia sú správne.");
-    } else if (body.length >= 3 && B_SUBJ.has(body[0])) {
-      let tj = 1;
-      while (tj < body.length && B_TIME.has(body[tj])) tj++;
-      const dateAfter = tj === 2 && B_MONTH.has(body[1]) && tj < body.length && (B_NUM.test(body[tj]) || body[tj] === "号");
-      if (tj > 1 && !dateAfter && tj < body.length && body[tj] !== "的") {
-        add([...pre, ...head, ...body.slice(1, tj), body[0], ...body.slice(tj), ...post], "alt",
-          "Čas môže v čínštine stáť pred podmetom aj za ním — obe poradia sú správne.");
+    const T = "Čas môže v čínštine stáť pred podmetom aj za ním — obe poradia sú správne.";
+    const t1 = timeEnd(body, 0), s1 = subjEnd(body, 0);
+    const t2 = subjEnd(body, t1), s2 = timeEnd(body, s1);
+    let swapped = null;
+    if (t1 > 0 && !dateStart && t2 > t1 && t2 < body.length && body[t2] !== "的") {
+      swapped = [...head, ...body.slice(t1, t2), ...body.slice(0, t1), ...body.slice(t2)];
+    } else if (s1 > 0 && s2 > s1 && s2 < body.length && body[s2] !== "的") {
+      const dateAfter = s2 === s1 + 1 && B_MONTH.has(body[s1]) && (B_NUM.test(body[s2]) || body[s2] === "号");
+      if (!dateAfter) swapped = [...head, ...body.slice(s1, s2), ...body.slice(0, s1), ...body.slice(s2)];
+    }
+    if (swapped) add([...pre, ...swapped, ...post], "alt", T);
+    if (swapped) {
+      // Day before the subject, part of day / clock after it (明天我们晚上…)
+      const [time, who, rest] = t1 > 0 ? [body.slice(0, t1), body.slice(t1, t2), body.slice(t2)]
+        : [body.slice(s1, s2), body.slice(0, s1), body.slice(s2)];
+      for (let k = 1; k < time.length; k++) {
+        if (B_DAYPART.has(time[k]) || (B_NUM.test(time[k]) && time[k + 1] === "点")) {
+          add([...pre, ...head, ...time.slice(0, k), ...who, ...time.slice(k), ...rest, ...post], "alt", T);
+        }
       }
+    }
+    swaps.push(swapped);
+
+    // 1b. Time <-> 为什么 / 可能 …, with or without a subject in front
+    const subj = body.slice(0, s1), adv = body[s1], a2 = timeEnd(body, s1 + 1);
+    if (B_TADV.has(adv) && a2 > s1 + 1 && a2 < body.length) {
+      const time = body.slice(s1 + 1, a2), rest = body.slice(a2);
+      add([...pre, ...head, ...subj, ...time, adv, ...rest, ...post], "alt", "Aj toto poradie je v čínštine prirodzené.");
+      if (s1) add([...pre, ...head, ...time, ...subj, adv, ...rest, ...post], "alt", T);
+    } else if (s2 > s1 && B_TADV.has(body[s2]) && s2 + 1 < body.length) {
+      add([...pre, ...head, ...subj, body[s2], ...body.slice(s1, s2), ...body.slice(s2 + 1), ...post], "alt", "Aj toto poradie je v čínštine prirodzené.");
     }
 
     // 2. Big-to-small clock/time order reversed (e.g. 晚上七点 -> 七点晚上, 星期四几点 -> 几点星期四)
@@ -879,6 +925,11 @@ function buildVariants(s) {
           "Pri slovese 住 (bývať) sú v čínštine bežné obe poradia (住在… aj 在…住).");
       }
     }
+  }
+
+  // Time/subject swapped in every clause that allows it
+  if (swaps.filter(Boolean).length > 1) {
+    add(swaps.flatMap((x, ci) => x || clauses[ci]), "alt", "Čas môže v čínštine stáť pred podmetom aj za ním — obe poradia sú správne.");
   }
 
   // 7. Sentence-level …，可以吗？ <-> 可以…吗？ (handles comma before 可以吗)
