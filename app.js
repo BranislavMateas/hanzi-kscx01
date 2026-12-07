@@ -30,10 +30,15 @@ const save = () => localStorage.setItem("hanzi-kscx01", JSON.stringify(S));
 window.addEventListener("storage", e => {
   if (e.key !== "hanzi-kscx01" || !e.newValue) return;
   const o = JSON.parse(e.newValue);
-  if (!o.restored1) { mergeState(o); S.restored1 = 1; save(); return; } // written by an old, not-refreshed tab: merge, don't trust
+  if (!o.restored1 || !o.streakPerAnswer) { mergeState(o); S.restored1 = 1; save(); return; } // written by an old, not-refreshed tab: merge, don't trust
   for (const k in S) if (!(k in o)) delete S[k]; Object.assign(S, o);
 });
-const dayStr = (off = 0) => new Date(Date.now() + off * DAY).toLocaleDateString("sv");
+const localDay = date => date.toLocaleDateString("sv");
+function dayStr(off = 0) {
+  const date = new Date();
+  date.setDate(date.getDate() + off);
+  return localDay(date);
+}
 function rollDay() { if (S.today !== dayStr()) { S.today = dayStr(); S.done = 0; save(); } }
 function liveStreak() {
   if (S.last === dayStr() || S.last === dayStr(-1)) return S.streak;
@@ -42,6 +47,40 @@ function liveStreak() {
 }
 // answer log for later analysis: [unix secs, item key, exercise type, 1 = right / 0 = wrong / 2 = "neviem"], separate key so tab merging stays simple
 const LOG_KEY = "hanzi-kscx01-log", LOG_MAX = 30000;
+function restoreStreak() {
+  const days = new Set();
+  if (S.last) days.add(S.last);
+  if (S.today && S.done > 0) days.add(S.today);
+  try {
+    for (const [timestamp] of JSON.parse(localStorage.getItem(LOG_KEY) || "[]")) {
+      const date = new Date(timestamp * 1000);
+      if (Number.isFinite(timestamp) && Number.isFinite(date.getTime())) days.add(localDay(date));
+    }
+  } catch {}
+
+  const latestFirst = [...days].sort().reverse();
+  let prev = NaN, streak = 0, savedStreak = 0, freezesUsed = 0;
+  for (const day of latestFirst) {
+    const time = Date.parse(day), gap = (prev - time) / DAY;
+    if (streak && gap !== 1) {
+      // The old streak already accounts for freezes used before its last day.
+      if (gap !== 2 || day < S.last || freezesUsed >= S.freeze) break;
+      freezesUsed++;
+    }
+    if (day === S.last) savedStreak = streak + S.streak;
+    streak++;
+    prev = time;
+  }
+  if (latestFirst.length) {
+    S.last = latestFirst[0];
+    S.streak = Math.max(streak, savedStreak);
+    S.freeze -= freezesUsed;
+  }
+  S.streakPerAnswer = 1;
+  save();
+}
+if (!S.streakPerAnswer) restoreStreak();
+
 function logAnswer(k, type, res) {
   try {
     const L = JSON.parse(localStorage.getItem(LOG_KEY) || "[]");
@@ -58,14 +97,15 @@ function exportProgress() {
 function answered(ok, k, type, idk) {
   if (k) logAnswer(k, type, idk ? 2 : ok ? 1 : 0);
   rollDay(); S.done++;
-  if (S.done === GOAL && S.last !== S.today) {
+  if (S.last !== S.today) {
     if (S.last === dayStr(-1)) S.streak++;
     else if (S.last === dayStr(-2) && S.freeze > 0) { S.freeze--; S.streak++; toast("❄️", "Zmrazenie série použité", "Séria zachránená!"); }
     else S.streak = 1;
     S.last = S.today;
     if (S.streak % 7 === 0 && S.freeze < 2) { S.freeze++; setTimeout(() => toast("❄️", "Získal si zmrazenie série", "Jeden vynechaný deň ti neodpáli sériu"), 1500); }
-    goalModal = true;
+    toast("🔥", "Dnešné opakovanie sa započítalo do série");
   }
+  if (S.done === GOAL) goalModal = true;
   save();
 }
 let goalModal = false;
@@ -361,7 +401,6 @@ function home() {
   const sLeft = sents.length - ks, sToday = sNewToday(), dt = daysToTrip();
   const finish = new Date(Date.now() + Math.ceil(sLeft / NEW_SENT_DAY) * DAY).toLocaleDateString("sk", {day: "numeric", month: "numeric"});
   const st = liveStreak(), lv = LV(S.xp);
-  const left = Math.max(0, GOAL - S.done);
   const atRisk = st > 0 && S.last !== S.today;
   const cta = sLeft ? (d ? `▶ Začať: ${Math.min(d, 8)} opakovaní + ${Math.min(sLeft, NEW_SENT_ROUND)} nových viet` : `▶ Začať: ${Math.min(sLeft, NEW_SENT_ROUND)} nových viet`)
     : d ? `▶ Zopakovať ${Math.min(d, 20)}` : nn ? "Naučiť sa 5 nových znakov" : "Všetko hotové ✨";
@@ -372,7 +411,7 @@ function home() {
     <div class="seal">汉</div>
     <div><h1>Znaky KSCX01</h1><div class="sub">${ks}/${sents.length} viet · ${kc}/${chars.length} znakov · ${kw}/${words.length} slov</div></div>
     <div class="stats">
-      <span class="pill ${st ? "hot" : ""}" title="dni v rade">🔥 ${st}${S.freeze ? ` <span title="zmrazenie série">❄️${S.freeze}</span>` : ""}</span>
+      <span class="pill ${st ? "hot" : ""}" title="Na sériu stačí jedno dokončené opakovanie denne">🔥 ${st}${S.freeze ? ` <span title="zmrazenie série">❄️${S.freeze}</span>` : ""}</span>
       <span class="pill xp">✦ ${S.xp}</span>
       <button class="pill ${noListen() ? "hot" : ""}" id="nlt" title="${noListen() ? "Bez počúvania – klikni pre zapnutie" : "Teraz nemôžem počúvať (na 1 hodinu)"}">${noListen() ? "🙉 do " + hhmm(S.noListenUntil) : "🎧"}</button>
       <button class="pill" id="spd" title="rýchlosť počúvania (klikni pre zmenu)">${(S.speed || 1) < 1 ? "🐢 " + Math.round(S.speed * 100) + " %" : "⏩ 100 %"}</button>
@@ -384,7 +423,7 @@ function home() {
   <div class="panel hero">
     <div class="txt">
       <h2>${S.done >= GOAL ? "Dnešný cieľ splnený 🎉" : "Dnes: " + S.done + " / " + GOAL}</h2>
-      <p class="${atRisk ? "warn" : ""}">${atRisk ? `🔥 Ešte ${left} odpovedí a zachrániš ${st}-dňovú sériu!` : S.done >= GOAL ? "Séria pokračuje. Ďalšie kolo = viac XP." : `${d} na zopakovanie · zajtra ${Object.values(S.srs).filter(x => x.due > Date.now() && x.due < Date.now() + DAY).length} · dnes nových viet ${sToday}/${NEW_SENT_DAY}`}</p>
+      <p class="${atRisk ? "warn" : ""}">${atRisk ? `🔥 Dokonči jedno opakovanie a udržíš ${st}-dňovú sériu!` : S.done >= GOAL ? "Séria pokračuje. Ďalšie kolo = viac XP." : `${d} na zopakovanie · zajtra ${Object.values(S.srs).filter(x => x.due > Date.now() && x.due < Date.now() + DAY).length} · dnes nových viet ${sToday}/${NEW_SENT_DAY}`}</p>
       <div class="bar"><i style="width:${Math.min(100, S.done / GOAL * 100)}%"></i></div>
     </div>
     <button class="btn red" id="go" ${!d && !nn && !sLeft ? "disabled" : ""}>${cta}</button>
