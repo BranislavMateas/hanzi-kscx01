@@ -114,6 +114,23 @@
 号|hào|číslo; deň v mesiaci; veľkosť|number; day of the month; size
 星期几|xīngqījǐ|aký deň v týždni|which day of the week
 星期四|xīngqīsì|štvrtok|Thursday
+礼拜几|lǐbàijǐ|aký deň v týždni (hovorovo)|which day of the week (colloquial)
+礼拜一|lǐbàiyī|pondelok (hovorovo)|Monday (colloquial)
+礼拜二|lǐbài'èr|utorok (hovorovo)|Tuesday (colloquial)
+礼拜三|lǐbàisān|streda (hovorovo)|Wednesday (colloquial)
+礼拜四|lǐbàisì|štvrtok (hovorovo)|Thursday (colloquial)
+礼拜五|lǐbàiwǔ|piatok (hovorovo)|Friday (colloquial)
+礼拜六|lǐbàiliù|sobota (hovorovo)|Saturday (colloquial)
+礼拜天|lǐbàitiān|nedeľa (hovorovo)|Sunday (colloquial)
+星期日|xīngqīrì|nedeľa (písomne)|Sunday (written)
+周几|zhōujǐ|aký deň v týždni (skrátene)|which day of the week (short)
+周一|zhōuyī|pondelok (skrátene)|Monday (short)
+周二|zhōu'èr|utorok (skrátene)|Tuesday (short)
+周三|zhōusān|streda (skrátene)|Wednesday (short)
+周四|zhōusì|štvrtok (skrátene)|Thursday (short)
+周五|zhōuwǔ|piatok (skrátene)|Friday (short)
+周六|zhōuliù|sobota (skrátene)|Saturday (short)
+周日|zhōurì|nedeľa (skrátene)|Sunday (short)
 天|tiān|deň|day
 生日|shēngrì|narodeniny|birthday
 今年|jīnnián|tento rok|this year
