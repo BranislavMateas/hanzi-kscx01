@@ -166,6 +166,24 @@ G t3|L3 · Dátum a čas (po s. 90)|📕|book
 高 大哥 有 儿子 还是 有 女儿 ？|Gāo dàgē yǒu érzi háishi yǒu nǚ'ér?|Má Gaov najstarší brat syna, alebo dcéru?|Does Big Brother Gao have a son or a daughter?|s. 80
 王朋 是 学生 还是 老师 ？|Wáng Péng shì xuésheng háishi lǎoshī?|Je Wang Peng študent, alebo učiteľ?|Is Wang Peng a student or a teacher?|s. 80
 你 喜欢 星期五 还是 星期六 ？|Nǐ xǐhuan xīngqīwǔ háishi xīngqīliù?|Máš radšej piatok, alebo sobotu?|Do you prefer Friday or Saturday?|s. 80
+今天 礼拜几 ？|Jīntiān lǐbàijǐ?|Aký je dnes deň?|What day is it today?
+今天 礼拜一 。|Jīntiān lǐbàiyī.|Dnes je pondelok.|Today is Monday.
+你 礼拜二 忙 不 忙 ？|Nǐ lǐbài'èr máng bu máng?|Máš v utorok veľa práce?|Are you busy on Tuesday?
+我 礼拜三 很 忙 。|Wǒ lǐbàisān hěn máng.|V stredu mám veľa práce.|I'm busy on Wednesday.
+礼拜四 晚上 见 。|Lǐbàisì wǎnshang jiàn.|Vidíme sa vo štvrtok večer.|See you Thursday evening.
+礼拜五 我 请 你 吃饭 。|Lǐbàiwǔ wǒ qǐng nǐ chī fàn.|V piatok ťa pozývam na jedlo.|I'll treat you to a meal on Friday.
+明天 是 礼拜六 。|Míngtiān shì lǐbàiliù.|Zajtra je sobota.|Tomorrow is Saturday.
+礼拜天 我 不 忙 。|Lǐbàitiān wǒ bù máng.|V nedeľu nemám veľa práce.|I'm not busy on Sunday.
+你 喜欢 礼拜几 ？|Nǐ xǐhuan lǐbàijǐ?|Ktorý deň v týždni máš rád?|Which day of the week do you like?
+今天 是 星期日 。|Jīntiān shì xīngqīrì.|Dnes je nedeľa.|Today is Sunday.
+今天 周几 ？|Jīntiān zhōujǐ?|Aký je dnes deň?|What day is it today?
+周一 见 ！|Zhōuyī jiàn!|Uvidíme sa v pondelok!|See you Monday!
+你 周二 忙 吗 ？|Nǐ zhōu'èr máng ma?|Máš v utorok veľa práce?|Are you busy on Tuesday?
+周三 晚上 七 点 见 。|Zhōusān wǎnshang qī diǎn jiàn.|Vidíme sa v stredu o siedmej večer.|See you Wednesday at seven in the evening.
+今天 是 周四 。|Jīntiān shì zhōusì.|Dnes je štvrtok.|Today is Thursday.
+我 周五 请 你 吃 晚饭 。|Wǒ zhōuwǔ qǐng nǐ chī wǎnfàn.|V piatok ťa pozývam na večeru.|I'll treat you to dinner on Friday.
+周六 怎么样 ？|Zhōuliù zěnmeyàng?|Čo tak v sobotu?|How about Saturday?
+明天 是 周日 。|Míngtiān shì zhōurì.|Zajtra je nedeľa.|Tomorrow is Sunday.
 祝 你 生日 快乐 ！|Zhù nǐ shēngrì kuàilè!|Všetko najlepšie k narodeninám!|Happy birthday!|s. 81
 我 的 生日 是 三月 。|Wǒ de shēngrì shì sānyuè.|Narodeniny mám v marci.|My birthday is in March.|s. 81
 你 喜欢 吃 什么 菜 ？|Nǐ xǐhuan chī shénme cài?|Aké jedlo máš rád?|What food do you like?|s. 82
