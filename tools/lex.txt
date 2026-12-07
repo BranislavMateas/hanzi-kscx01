@@ -89,6 +89,7 @@
 哥哥|gēge|starší brat|older brother
 两|liǎng|dva|two
 妹妹|mèimei|mladšia sestra|younger sister
+兄弟姐妹|xiōngdì jiěmèi|súrodenci|siblings
 和|hé|a|and
 五|wǔ|päť|five
 大姐|dàjiě|najstaršia sestra|eldest sister
