@@ -1,8 +1,10 @@
 # 汉字 KSCX01
 
-Osobná appka na učenie čínštiny pre slovenských študentov: najprv celé vety, potom slová a znaky. Vznikla ako pomôcka ku kurzu KSCX01 a na cestu do Číny.
+Osobná appka na učenie čínštiny pre slovenských študentov: hlavné je 1000 praktických slov na cestu do Číny. Vznikla ako pomôcka ku kurzu KSCX01, školské vety a znaky sú v nej nepovinné.
 
-- vety ku *Integrated Chinese, Level 1 Part 1* (po s. 116, koniec 4. lekcie), frázy na cestovanie a 1000 najčastejších slov
+- 1000 slov podľa užitočnosti v 14 témach (jedlo, platenie, doprava, hotel, zdravie…), krátke kolá po 5 nových
+- známe slová sa dajú preskočiť, denný počet sa dopočíta podľa dátumu cesty
+- v časti Škola: vety ku *Integrated Chinese, Level 1 Part 1* (po s. 116, koniec 4. lekcie), frázy na cestovanie a 1000 najčastejších slov
 - opakovanie v intervaloch, testy po každej dávke, skúšky so životmi
 - skladanie viet, posluch, hovorenie, tieňovanie a kreslenie znakov ťah po ťahu
 - funguje offline, postup sa ukladá len v prehliadači
@@ -15,16 +17,16 @@ Chyba `restore.js` v konzole je v poriadku. Je to môj osobný súbor s postupom
 
 ## Pridanie obsahu
 
-Zdroje sú v `tools/` (`sent.txt`, `lex.txt`, `chars.txt`, `words.txt`). Spúšťaj z tohto priečinka:
+Zdroje sú v `tools/` (`vocab.txt` pre slová do Číny, `sent.txt`, `lex.txt`, `chars.txt`, `words.txt` pre školskú časť). Spúšťaj z tohto priečinka:
 
 ```sh
-python3 build.py        # vytvorí data.js a sentences.js
+python3 build.py        # vytvorí data.js, sentences.js a vocab.js
 mkdir -p newaudio
 python3 gen_audio.py    # chýbajúce nahrávky do newaudio/, potrebuje edge-tts
 python3 gen_strokes.py  # doplní ťahy znakov do strokes.js
 ```
 
-Potom skopíruj `data.js`, `sentences.js`, `strokes.js` a súbory z `newaudio/` do koreňa repozitára, resp. do `audio/`.
+Potom skopíruj `data.js`, `sentences.js`, `vocab.js`, `strokes.js` a súbory z `newaudio/` do koreňa repozitára, resp. do `audio/`.
 
 ## Licencie a zdroje
 

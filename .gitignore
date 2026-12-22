@@ -4,6 +4,7 @@ restore.js
 # výstupy skriptov v tools/
 tools/data.js
 tools/sentences.js
+tools/vocab.js
 tools/strokes.js
 tools/newaudio/
 tools/__pycache__/

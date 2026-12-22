@@ -1,10 +1,14 @@
 const {lessons, chars, words} = DATA;
 const {groups: sGroups, lex, items: sents} = SENT;
+const {topics, items: vocab} = VOCAB;
 const C = Object.fromEntries(chars.map(c => [c.c, c]));
 const W = Object.fromEntries(words.map(w => [w.id, w]));
 const ST = Object.fromEntries(sents.map(s => [s.id, s]));
+const V = Object.fromEntries(vocab.map(v => [v.zh, v]));
 const DAY = 864e5, INTERVALS = [0, 1, 2, 4, 8, 16, 32, 64];
-const NEW_PER_SESSION = 5, GOAL = 30;
+// words: fewer repeats than school items, and a fast right answer skips a box
+const V_INTERVALS = [0, 1, 3, 7, 16, 35, 90], V_KNOWN_BOX = 4, V_ROUND = 5, V_REVIEWS = 8, V_FAST_MS = 2500, V_DAY_MAX = 20, V_BUFFER = 10;
+const NEW_PER_SESSION = 5;
 const SCHOOL_H = 16, PAST_APP_H = 2, IDLE_MS = 60e3; // hours in class; estimated app hours before the timer existed; idle cutoff
 const NEW_SENT_ROUND = 5, NEW_SENT_DAY = 15, MIX_WINDOW = 30, TRIP = new Date(2027, 2, 20);
 
@@ -105,17 +109,20 @@ function answered(ok, k, type, idk) {
     if (S.streak % 7 === 0 && S.freeze < 2) { S.freeze++; setTimeout(() => toast("❄️", "Získal si zmrazenie série", "Jeden vynechaný deň ti neodpáli sériu"), 1500); }
     toast("🔥", "Dnešné opakovanie sa započítalo do série");
   }
-  if (S.done === GOAL) goalModal = true;
   save();
 }
 let goalModal = false;
 const known = k => k in S.srs;
 const charKnown = c => known("c:" + c);
-const due = () => Object.keys(S.srs).filter(k => S.srs[k].due <= Date.now()).sort((a, b) => S.srs[a].due - S.srs[b].due);
+const isV = k => k[0] === "v";
+const dueAll = () => Object.keys(S.srs).filter(k => S.srs[k].due <= Date.now()).sort((a, b) => S.srs[a].due - S.srs[b].due);
+const due = () => dueAll().filter(k => !isV(k)); // school items, reviewed only on request
+const dueWords = () => dueAll().filter(k => isV(k) && V[k.slice(2)]);
+const ivals = k => isV(k) ? V_INTERVALS : INTERVALS;
 // step: 0 = guessed (keep box), 1 = knew it, 2 = easy (skip a box)
-const nextBox = (k, step) => Math.max(1, Math.min((S.srs[k]?.box || 0) + step, INTERVALS.length - 1));
+const nextBox = (k, step) => Math.max(1, Math.min((S.srs[k]?.box || 0) + step, ivals(k).length - 1));
 // guessed: new cards come back in 10 min, others at half the interval
-const ivalMs = (k, step) => { const b = nextBox(k, step); return step === 0 ? (b <= 1 ? 600e3 : INTERVALS[b] * DAY / 2) : INTERVALS[b] * DAY; };
+const ivalMs = (k, step) => { const b = nextBox(k, step); return step === 0 ? (b <= 1 ? 600e3 : ivals(k)[b] * DAY / 2) : ivals(k)[b] * DAY; };
 const fmtIval = ms => { const d = Math.round(ms / DAY); return ms < DAY / 2 ? Math.round(ms / 60e3) + " min" : d <= 1 ? "1 deň" : d < 5 ? d + " dni" : d + " dní"; };
 function grade(k, ok, step = 1) {
   const r = S.srs[k] || (S.srs[k] = {box: 0, due: 0});
@@ -146,6 +153,7 @@ function knownTokens() {
   for (const s of sents) if (known("s:" + s.id)) s.t.forEach(t => set.add(t));
   for (const w of words) if (known("w:" + w.id)) set.add(w.zh.replace(/[！？。，…]/g, ""));
   for (const c of chars) if (charKnown(c.c)) set.add(c.c);
+  for (const v of vocab) if (known("v:" + v.zh)) set.add(v.zh);
   return set;
 }
 const newTokens = (s, kn) => [...new Set(s.t)].filter(t => !kn.has(t));
@@ -190,6 +198,54 @@ function teaser() {
   return best && {c: C[best[0]], ws: best[1]};
 }
 
+// ---------- practical words ----------
+const vKnown = v => known("v:" + v.zh);
+const countKnownVocab = () => vocab.filter(vKnown).length;
+const nextWords = (n, topic) => vocab.filter(v => !vKnown(v) && (!topic || v.g === topic)).slice(0, n);
+const vNewToday = () => S.vDay === dayStr() ? S.vNew || 0 : 0;
+// new words a day needed to finish V_BUFFER days before the trip; stays the same while today's words are being learned
+function vQuota() {
+  const left = vocab.length - countKnownVocab() + vNewToday();
+  return Math.min(V_DAY_MAX, Math.ceil(left / Math.max(1, daysToTrip() - V_BUFFER)));
+}
+function countNewWord() {
+  if (S.vDay !== dayStr()) { S.vDay = dayStr(); S.vNew = 0; }
+  S.vNew++;
+  if (S.vNew >= vQuota() && S.vGoal !== S.vDay) { S.vGoal = S.vDay; goalModal = true; }
+}
+// "I know this": skip learning, check once in 2-4 weeks (spread out so the checks do not pile up on one day)
+function markKnown(v, box = V_KNOWN_BOX) {
+  S.srs["v:" + v.zh] = {box, due: Date.now() + V_INTERVALS[box] * DAY * (.8 + Math.random())};
+  save();
+}
+// one-time: words already solid from school sentences, characters or Anki words are not taught again
+if (!S.vInit) {
+  const box = {}, see = (w, k) => { box[w] = Math.max(box[w] || 0, S.srs[k]?.box || 0); };
+  for (const s of sents) if (known("s:" + s.id)) s.t.forEach(t => see(t, "s:" + s.id));
+  for (const w of words) see(w.zh.replace(/[！？。，…]/g, ""), "w:" + w.id);
+  for (const c of chars) see(c.c, "c:" + c.c);
+  for (const v of vocab) if (box[v.zh] >= 3 && !vKnown(v)) markKnown(v);
+  S.vInit = 1; save();
+}
+// words that mean nearly the same: never offered against each other
+const V_SYN = ["好看 漂亮 帅 可爱", "买单 付款 付", "出租车 打车 滴滴", "走 走路 去 离开 散步", "早饭 早餐", "懂 明白 知道 会", "看不懂 听不懂 不知道", "能 可以 会 行 好", "高兴 开心 快乐 幸福",
+  "试 试穿 尝", "看 看看 看见 读 参观", "帮 帮忙 帮助", "元 块 人民币 钱", "小心 注意", "不舒服 疼 生病", "问 请问", "不好意思 对不起 抱歉", "一点 有点 少 一些", "关 关门", "开 开门 打开 营业",
+  "车站 站 站台", "拍 拍照 自拍 照片", "丢 找不到", "早上 早 上午", "晚上 晚 今晚 夜景", "商场 市场 商店 超市 便利店 逛街", "洗手间 厕所 女厕 男厕", "进 进来 进去 入住 入口", "出 出去 出来 出口 紧急出口",
+  "回来 回去 回家", "过来 来 到", "不 没 别 不要 不用 不是 没有 禁止", "贵姓 名字 叫", "家 家人 父母", "饱 吃饱", "多 很多", "现在 马上 正在 刚 刚才", "电话 打电话 手机 号码", "工作 做", "说 告诉 聊天儿",
+  "大号 大", "小号 小", "需要 要 想 必须 应该", "真 真的", "很 非常 太 特别 最 更", "所有 每个 大家", "米饭 炒饭", "面条 面 拉面 炒面 牛肉面", "辣 微辣 中辣 辣椒", "预订 预约 约", "外国人 老外 游客", "网 上网 Wi-Fi 信号 流量",
+  "老婆 女朋友", "老公 丈夫 男朋友", "没关系 没事 没问题 不客气", "坐 坐下 座位", "停 等 等一下", "充电 充电器 充电宝 电 电池", "扫码 二维码", "睡觉 休息 起床", "贵 太贵了", "休息 放", "感冒 发烧 咳嗽", "退 退房",
+  "火车 高铁", "行李 行李箱", "换 换钱 换乘 换房间", "银行 取款机", "头疼 头晕", "几 多少 多少钱", "几点 什么时候 点", "什么 哪 哪儿 哪里 谁", "还 还有 再 又 也", "和 跟", "前面 对面", "附近 旁边 近", "里面 中间", "偷 小偷", "忘 丢"]
+  .map(x => new Set(x.split(" ")));
+const glossParts = v => [v.sk, v.en].flatMap(t => t.toLowerCase().split(/[;,]/)).map(t => t.replace(/\(.*?\)|[?!…]/g, "").trim()).filter(Boolean);
+const vClash = (a, b) => glossParts(a).some(p => glossParts(b).includes(p)) || V_SYN.some(g => g.has(a.zh) && g.has(b.zh)) || !!synNote(a.zh, b.zh);
+function vDistractors(v, n = 3) {
+  const pool = shuffle(vocab.filter(x => x !== v && !vClash(v, x))), len = x => Math.abs(x.zh.length - v.zh.length);
+  const near = pool.filter(x => x.g === v.g && len(x) <= 1), met = pool.filter(x => vKnown(x) && len(x) <= 1), out = [];
+  for (const x of [...near.slice(0, 2), ...met, ...near, ...pool]) { if (out.length >= n) break; if (!out.includes(x) && !out.some(y => vClash(x, y))) out.push(x); }
+  return out;
+}
+const wordType = k => { const b = S.srs[k]?.box || 0; return pick(b <= 1 ? ["v-read", "v-ear", "v-pick"] : b <= 2 ? ["v-ear", "v-pick", "v-read"] : ["v-pick", "v-ear", "v-say"]); };
+
 // ---------- levels ----------
 function LV(xp) { let l = 1, need = 80; while (xp >= need) { xp -= need; l++; need = Math.round(need * 1.2); } return {l, x: xp, need}; }
 const RANKS = ["Nováčik", "Žiak", "Študent", "Pisár", "Učenec", "Majster štetca", "Mudrc", "Cisársky úradník", "Drak"];
@@ -207,6 +263,11 @@ function gainXP(n, el) {
 
 // ---------- achievements ----------
 const ACH = [
+  ["v50", "🥢", "Prvých päťdesiat", "50 slov do Číny", () => countKnownVocab() >= 50],
+  ["v250", "🍜", "Neumriem od hladu", "250 slov do Číny", () => countKnownVocab() >= 250],
+  ["v500", "🚄", "Polovica cesty", "500 slov do Číny", () => countKnownVocab() >= 500],
+  ["v750", "🏮", "Skoro domáci", "750 slov do Číny", () => countKnownVocab() >= 750],
+  ["v1000", "🐲", "Celá tisícka", "1000 slov do Číny", () => countKnownVocab() >= vocab.length],
   ["first", "🌱", "Prvý znak", "Nauč sa prvý znak", () => countKnownChars() >= 1],
   ["c10", "📜", "Desiatka", "10 znakov", () => countKnownChars() >= 10],
   ["c50", "🖌️", "Päťdesiat", "50 znakov", () => countKnownChars() >= 50],
@@ -303,10 +364,11 @@ function weakSents(n = 15) {
   for (const [, k, , r] of L.slice(-1500)) if (k.startsWith("s:") && ST[k.slice(2)]) bad[k] = (bad[k] || 0) + (r === 1 ? -1 : 2);
   return Object.entries(bad).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k]) => ST[k.slice(2)].zh);
 }
+const weakWords = (n = 20) => Object.keys(S.srs).filter(k => isV(k) && S.srs[k].box <= 1).slice(-n).map(k => k.slice(2));
 function callPrompt(scene) {
-  const kn = knownTokens(), lexWords = Object.keys(lex).filter(w => kn.has(w));
+  const kn = knownTokens(), lexWords = [...new Set([...Object.keys(lex), ...vocab.map(v => v.zh)])].filter(w => kn.has(w));
   const ws = lexWords.length >= 30 ? lexWords : [...new Set(sents.slice(0, 120).flatMap(s => s.t))];
-  const weak = weakSents();
+  const weak = [...weakWords(), ...weakSents(5)];
   return `You are my Mandarin speaking partner for a voice conversation. I am a beginner (Slovak, I also understand English) and I travel to China in March 2027.
 
 Situation: ${scene}.
@@ -317,7 +379,7 @@ Rules:
 - At most one new word per turn. When you use one, add its meaning in Slovak right after it.
 - If I make a mistake, first repeat my sentence correctly in Mandarin, then continue the conversation. Do not lecture.
 - If I say "Slovensky" or "English", explain the last thing briefly in that language, then go back to Mandarin.
-${weak.length ? `- Try to bring up these sentences, I often get them wrong: ${weak.join(" ")}\n` : ""}- When I say "koniec", stop and give me in Slovak: my main mistakes with corrections, and a list of new words (Chinese, pinyin, Slovak).
+${weak.length ? `- Try to use these words and sentences, I often get them wrong: ${weak.join("、")}\n` : ""}- When I say "koniec", stop and give me in Slovak: my main mistakes with corrections, and a list of new words (Chinese, pinyin, Slovak).
 
 Start now with a short greeting in Mandarin that fits the situation.`;
 }
@@ -394,24 +456,25 @@ function wirePlays() {
 }
 
 // ---------- home ----------
+const plSlov = n => n === 1 ? "slovo" : n > 1 && n < 5 ? "slová" : "slov";
+const plDni = n => n === 1 ? "deň" : n > 1 && n < 5 ? "dni" : "dní";
 function home() {
   rollDay(); keyHandler = null;
-  const kc = countKnownChars(), kw = countKnownWords();
-  const d = due().length, nn = nextNew().length, ks = countKnownSents();
-  const sLeft = sents.length - ks, sToday = sNewToday(), dt = daysToTrip();
-  const finish = new Date(Date.now() + Math.ceil(sLeft / NEW_SENT_DAY) * DAY).toLocaleDateString("sk", {day: "numeric", month: "numeric"});
+  const kv = countKnownVocab(), left = vocab.length - kv, dw = dueWords().length, nt = vNewToday(), quota = vQuota();
+  const fresh = Math.min(V_ROUND, left, Math.max(0, quota - nt)), dt = daysToTrip();
+  const kc = countKnownChars(), kw = countKnownWords(), ks = countKnownSents(), d = due().length;
   const st = liveStreak(), lv = LV(S.xp);
-  const atRisk = st > 0 && S.last !== S.today;
-  const cta = sLeft ? (d ? `▶ Začať: ${Math.min(d, 8)} opakovaní + ${Math.min(sLeft, NEW_SENT_ROUND)} nových viet` : `▶ Začať: ${Math.min(sLeft, NEW_SENT_ROUND)} nových viet`)
-    : d ? `▶ Zopakovať ${Math.min(d, 20)}` : nn ? "Naučiť sa 5 nových znakov" : "Všetko hotové ✨";
+  const atRisk = st > 0 && S.last !== S.today, back = !st && S.last;
+  const finish = new Date(Date.now() + Math.max(0, Math.ceil((left - Math.max(0, quota - nt)) / Math.max(1, quota))) * DAY);
+  const cta = fresh ? `▶ ${fresh} ${fresh === 1 ? "nové" : fresh < 5 ? "nové" : "nových"} ${plSlov(fresh)}` : dw ? `▶ Zopakovať ${Math.min(dw, 15)} ${plSlov(Math.min(dw, 15))}` : left ? "+ 5 slov navyše" : "Všetko hotové ✨";
   const tz = teaser();
   const nextL = chars.find(c => !charKnown(c.c))?.l;
   $(`
   <header>
     <div class="seal">汉</div>
-    <div><h1>Znaky KSCX01</h1><div class="sub">${ks}/${sents.length} viet · ${kc}/${chars.length} znakov · ${kw}/${words.length} slov</div></div>
+    <div><h1>Slová do Číny</h1><div class="sub">${kv} z ${vocab.length} slov</div></div>
     <div class="stats">
-      <span class="pill ${st ? "hot" : ""}" title="Na sériu stačí jedno dokončené opakovanie denne">🔥 ${st}${S.freeze ? ` <span title="zmrazenie série">❄️${S.freeze}</span>` : ""}</span>
+      <span class="pill ${st ? "hot" : ""}" title="Na sériu stačí jedno slovo denne">🔥 ${st}${S.freeze ? ` <span title="zmrazenie série">❄️${S.freeze}</span>` : ""}</span>
       <span class="pill xp">✦ ${S.xp}</span>
       <button class="pill ${noListen() ? "hot" : ""}" id="nlt" title="${noListen() ? "Bez počúvania – klikni pre zapnutie" : "Teraz nemôžem počúvať (na 1 hodinu)"}">${noListen() ? "🙉 do " + hhmm(S.noListenUntil) : "🎧"}</button>
       <button class="pill" id="spd" title="rýchlosť počúvania (klikni pre zmenu)">${(S.speed || 1) < 1 ? "🐢 " + Math.round(S.speed * 100) + " %" : "⏩ 100 %"}</button>
@@ -422,15 +485,34 @@ function home() {
   ${S.chest !== S.today ? `<button class="chest" id="chest"><span class="ic">🎁</span><div><b>Denná truhlica</b><br><small>Otvor si dnešnú odmenu</small></div></button>` : ""}
   <div class="panel hero">
     <div class="txt">
-      <h2>${S.done >= GOAL ? "Dnešný cieľ splnený 🎉" : "Dnes: " + S.done + " / " + GOAL}</h2>
-      <p class="${atRisk ? "warn" : ""}">${atRisk ? `🔥 Dokonči jedno opakovanie a udržíš ${st}-dňovú sériu!` : S.done >= GOAL ? "Séria pokračuje. Ďalšie kolo = viac XP." : `${d} na zopakovanie · zajtra ${Object.values(S.srs).filter(x => x.due > Date.now() && x.due < Date.now() + DAY).length} · dnes nových viet ${sToday}/${NEW_SENT_DAY}`}</p>
-      <div class="bar"><i style="width:${Math.min(100, S.done / GOAL * 100)}%"></i></div>
+      <h2>${!left ? "Celá tisícka je tvoja 🎉" : nt >= quota ? `Dnes hotovo: ${nt} ${plSlov(nt)} 🎉` : `Dnes: ${nt} / ${quota} nových slov`}</h2>
+      <p class="${atRisk ? "warn" : ""}">${atRisk ? `🔥 Stačí jedno slovo a udržíš ${st}-dňovú sériu` : back ? "Vitaj späť. Jedno krátke kolo a séria beží znova." : fresh ? `Kolo má asi 2 minúty${dw ? ` · pribalím ${Math.min(dw, V_REVIEWS)} na zopakovanie` : ""}` : dw ? "Nové slová na dnes máš. Ešte si osviež staršie." : "Nič nečaká. Zajtra pokračuj, alebo si pridaj."}</p>
+      <div class="bar"><i style="width:${quota ? Math.min(100, nt / quota * 100) : 100}%"></i></div>
     </div>
-    <button class="btn red" id="go" ${!d && !nn && !sLeft ? "disabled" : ""}>${cta}</button>
+    <button class="btn red" id="go" ${!left && !dw ? "disabled" : ""}>${cta}</button>
   </div>
-  <p class="trip">🇨🇳 Do Číny ${dt} dní${sLeft ? ` · pri ${NEW_SENT_DAY} nových vetách denne máš všetky do ${finish}` : " · všetky vety máš za sebou"}</p>
-  <p class="trip" id="timeTotal">${timeLine()}</p>
-  ${tz ? `<button class="tease" id="tease"><span class="zh">${tz.c.c}</span><div><b>Nauč sa ${tz.c.c} a odomkneš ${tz.ws.length} ${tz.ws.length === 1 ? "slovo" : tz.ws.length < 5 ? "slová" : "slov"}</b><br><small>${tz.ws.slice(0, 4).map(w => esc(w.zh)).join(" · ")}</small></div></button>` : ""}
+  <p class="trip">🇨🇳 Do Číny ${dt} ${plDni(dt)}${left ? finish <= TRIP ? ` · týmto tempom máš tisícku ${finish.toLocaleDateString("sk", {day: "numeric", month: "numeric"})}` : " · najužitočnejšie slová idú prvé" : ""}</p>
+  ${left ? `<button class="tease" id="sort"><span class="zh">✓</span><div><b>Preskoč, čo už vieš</b><br><small>Ťukni na známe slová a už ti ich nebudem učiť</small></div></button>` : ""}
+
+  <h3>Témy</h3>
+  <div class="sgroups">${topics.map(t => {
+    const all = vocab.filter(v => v.g === t.id), k = all.filter(vKnown).length;
+    return `<button class="sgroup ${k === all.length ? "done" : ""}" data-t="${t.id}"><span class="gi">${t.i}</span><div class="gt"><b>${esc(t.t)}</b><small>${k}/${all.length} slov</small><div class="bar"><i style="width:${k / all.length * 100}%"></i></div></div></button>`;
+  }).join("")}</div>
+
+  <h3>Keď máš chuť na viac</h3>
+  <div class="modes">
+    <button class="mode" id="m-speed"><b>⚡ 60 sekúnd</b><span>Správne +1 s, chyba −3 s. Rekord: ${S.best}</span></button>
+    <button class="mode" id="v-ear"><b>👂 Počúvanie</b><span>${noListen() ? "🙉 Vypnuté do " + hhmm(S.noListenUntil) : "Počuješ slovo, vyber význam"}</span></button>
+    <button class="mode" id="v-say"><b>🗣️ Povedz to</b><span>Vidíš slovensky, povieš po čínsky</span></button>
+    <button class="mode" id="m-call"><b>📞 Hovor s ChatGPT</b><span>Rozhovor nahlas len s tvojimi slovami (cez tvoje predplatné)</span></button>
+    <button class="mode" id="m-col"><b>🀄 Zbierka</b><span>${chars.filter(c => tier("c:" + c.c) === 4).length} zlatých · ${ACH.filter(a => S.ach[a[0]]).length}/${ACH.length} odznakov</span></button>
+  </div>
+
+  <details class="school" id="school" ${S.schoolOpen ? "open" : ""}><summary>📚 Škola: vety a znaky</summary>
+  <p class="hint">Nepovinné. ${ks}/${sents.length} viet · ${kc}/${chars.length} znakov · ${kw}/${words.length} slov z Anki</p>
+  <p class="center"><button class="btn ghost" id="sgo">Školské kolo</button></p>
+  ${tz ? `<button class="tease" id="tease"><span class="zh">${tz.c.c}</span><div><b>Nauč sa ${tz.c.c} a odomkneš ${tz.ws.length} ${plSlov(tz.ws.length)}</b><br><small>${tz.ws.slice(0, 4).map(w => esc(w.zh)).join(" · ")}</small></div></button>` : ""}
 
   <h3>Vety</h3>
   <div class="sgroups">${sGroups.map(g => {
@@ -442,13 +524,10 @@ function home() {
   <div class="modes">
     <button class="mode" id="m-build"><b>🧩 Skladanie viet</b><span>Slovensky zadanie, ty poskladáš čínsku vetu</span></button>
     <button class="mode" id="m-shadow"><b>🎙️ Tieňovanie</b><span>Vety idú samy, ty opakuješ nahlas</span></button>
-    <button class="mode" id="m-speed"><b>⚡ 60 sekúnd</b><span>Správne +1 s, chyba −3 s. Rekord: ${S.best}</span></button>
     <button class="mode" id="m-words"><b>📇 Slová z Anki</b><span>${kw ? `Kvíz z ${kw} odomknutých slov` : "Kvíz zo všetkých slov"}</span></button>
     <button class="mode" id="m-ear"><b>👂 Počúvanie</b><span>${noListen() ? "🙉 Vypnuté do " + hhmm(S.noListenUntil) : "Počuješ slovo, vyber znaky"}</span></button>
     <button class="mode" id="m-blind"><b>🫥 Naslepo</b><span>Prázdne plátno, žiadny obrys – len ty a štetec</span></button>
     <button class="mode" id="m-draw"><b>✍️ Písanie</b><span>Nakresli znak prstom alebo myšou · ${S.drawn} nakreslených</span></button>
-    <button class="mode" id="m-call"><b>📞 Hovor s ChatGPT</b><span>Rozhovor nahlas len s tvojimi slovami (cez tvoje predplatné)</span></button>
-    <button class="mode" id="m-col"><b>🀄 Zbierka</b><span>${chars.filter(c => tier("c:" + c.c) === 4).length} zlatých · ${Object.keys(S.ach).length}/${ACH.length} odznakov</span></button>
   </div>
 
   <h3>Znaky podľa lekcií</h3>
@@ -460,15 +539,24 @@ function home() {
       <div class="pv">${cs.slice(0, 8).map(c => c.c).join("")}</div>
       <div class="bar"><i style="width:${k / cs.length * 100}%"></i></div></button>`;
   }).join("")}</div>
-  <p class="hint" style="margin-top:30px"><button id="export" style="text-decoration:underline;color:var(--muted)">📤 exportovať postup a log</button> · <button id="reset" style="text-decoration:underline;color:var(--muted)">vymazať postup</button></p>`);
-  go.onclick = smartSession;
+  </details>
+  <p class="trip center" id="timeTotal" style="margin-top:26px">${timeLine()}</p>
+  <p class="hint" style="margin-top:10px"><button id="export" style="text-decoration:underline;color:var(--muted)">📤 exportovať postup a log</button> · <button id="reset" style="text-decoration:underline;color:var(--muted)">vymazať postup</button></p>`);
+  go.onclick = () => wordRound({extra: !fresh && !dw});
+  sgo.onclick = smartSession;
+  school.ontoggle = () => { S.schoolOpen = school.open; save(); };
+  if (left) document.getElementById("sort").onclick = () => sortWords();
+  document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => topicView(b.dataset.t));
+  const vpool = () => { const k = vocab.filter(vKnown); return shuffle(k.length >= 6 ? k : vocab.slice(0, 30)).slice(0, 12); };
+  document.getElementById("v-ear").onclick = () => quiz(vpool().map(v => ({k: "v:" + v.zh, type: "v-ear"})), {free: true, words: true});
+  document.getElementById("v-say").onclick = () => quiz(vpool().map(v => ({k: "v:" + v.zh, type: "v-say"})), {free: true, words: true});
   mute.onclick = () => { S.mute = !S.mute; save(); home(); };
   nlt.onclick = () => { setNoListen(!noListen()); home(); };
   spd.onclick = () => { S.speed = SPEEDS[(SPEEDS.indexOf(S.speed || 1) + 1) % SPEEDS.length]; save(); home(); };
   if (window.chest && S.chest !== S.today) chest.onclick = openChest;
   if (tz) tease.onclick = () => learnFlow([tz.c]);
   document.querySelectorAll(".lesson").forEach(b => b.onclick = () => lessonView(+b.dataset.l));
-  document.querySelectorAll(".sgroup").forEach(b => b.onclick = () => groupView(b.dataset.g));
+  document.querySelectorAll("[data-g]").forEach(b => b.onclick = () => groupView(b.dataset.g));
   const spool = () => { const k = sents.filter(s => known("s:" + s.id) && s.t.length > 2); return k.length >= 5 ? k : nextSents(10).filter(s => s.t.length > 2); };
   document.getElementById("m-build").onclick = () => quiz(shuffle(spool()).slice(0, 12).map(s => ({k: "s:" + s.id, type: "s-build"})), {free: true});
   document.getElementById("m-shadow").onclick = () => shadow(shuffle(sents.filter(s => known("s:" + s.id))).slice(0, 30));
@@ -600,6 +688,91 @@ function smartSession() {
     return quiz(items, {then: () => learnFlow(nn.slice(0, NEW_PER_SESSION))});
   }
   if (items.length) quiz(items);
+}
+
+// ---------- words: round, learn, sort, browse ----------
+// one round: a few new words, then a quick quiz mixing them with words that are due
+function wordRound({topic, extra} = {}) {
+  const n = topic || extra ? V_ROUND : Math.min(V_ROUND, Math.max(0, vQuota() - vNewToday()));
+  const list = nextWords(n, topic);
+  const start = fresh => {
+    const rev = shuffle(dueWords().slice(0, fresh.length ? V_REVIEWS : 15)).map(k => ({k, type: wordType(k)}));
+    const half = Math.ceil(rev.length / 2), asItems = types => shuffle(fresh).map(v => ({k: "v:" + v.zh, type: pick(types)}));
+    const items = [...shuffle([...asItems(["v-read", "v-ear"]), ...rev.slice(0, half)]), ...shuffle([...asItems(["v-pick"]), ...rev.slice(half)])];
+    if (items.length) quiz(items, {words: true, fresh, topic}); else home();
+  };
+  if (list.length) learnWords(list, start, topic); else start([]);
+}
+const wordExample = v => { const s = ST[v.x]; return s ? `<div class="ex"><button data-a="${s.a}"><span class="l"><span class="zh">${esc(s.zh)}</span><span class="p">${esc(s.py)}</span></span><span class="e">${esc(s.sk)}</span></button></div>` : ""; };
+const wordParts = v => { const cs = [...v.zh].map(ch => C[ch]); return cs.every(Boolean) ? `<p class="hint">${cs.length > 1 ? cs.map(c => `<span class="zh">${c.c}</span> ${esc(c.m)}`).join(" + ") : esc(cs[0].n)}</p>` : ""; };
+function learnWords(list, then, topic) {
+  let i = 0;
+  const show = () => {
+    if (i >= list.length) return then(list);
+    const v = list[i], t = topics.find(x => x.id === v.g);
+    $(`<div class="top"><button class="x" id="q">×</button><div class="bar"><i style="width:${i / list.length * 100}%"></i></div><span class="pill">${i + 1}/${list.length}</span></div>
+    <div class="panel pop">
+      <p class="hint">${t.i} ${esc(t.t)}</p>
+      <div class="${v.zh.length > 2 ? "mid" : "big"} zh">${esc(v.zh)}</div>
+      <div class="py">${esc(v.py)}</div>
+      <div class="mean">${esc(v.sk)}${trEn(v)}</div>
+      <div class="center">${sPlays(v)}</div>
+      ${wordParts(v)}${wordExample(v)}
+    </div>
+    <div class="next row"><button class="btn ghost" id="kn">✓ Toto už viem</button><button class="btn red" id="nx">${i + 1 < list.length ? "Ďalej →" : "Vyskúšaj ma →"}</button></div>
+    <p class="hint">medzerník = ďalej · V = už viem · P = prehrať</p>`);
+    wirePlays(); play(v.a);
+    q.onclick = home;
+    nx.onclick = () => { sfx.tick(); i++; show(); };
+    kn.onclick = () => {
+      sfx.coin(); markKnown(v);
+      const sub = nextWords(list.length + 1, topic).find(x => !list.includes(x));
+      list.splice(i, 1, ...(sub ? [sub] : [])); show();
+    };
+    keyHandler = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); nx.click(); } if (e.key === "v") kn.click(); if (e.key === "p") play(v.a, 0, true); if (e.key === "s") play(v.a, 0, true, .65); if (e.key === "Escape") home(); };
+  };
+  show();
+}
+// tap what you already know, the rest is taught as usual
+function sortWords(from = 0) {
+  const list = vocab.filter(v => !vKnown(v)).slice(from, from + 24), on = new Set();
+  if (!list.length) return home();
+  keyHandler = e => e.key === "Escape" && home();
+  $(`<div class="top"><button class="x" id="back">←</button><b>Ktoré už vieš?</b></div>
+  <p class="hint">Ťukni na slová, ktoré poznáš. Overím ich až o pár týždňov.</p>
+  <div class="grid vsort">${list.map((v, j) => `<button class="cell" data-j="${j}" aria-pressed="false"><span class="zh">${esc(v.zh)}</span><small>${esc(v.py)}</small></button>`).join("")}</div>
+  <div class="next row"><button class="btn ghost" id="hm">Hotovo</button><button class="btn red" id="nx">Ďalších 24 →</button></div>`);
+  document.querySelectorAll(".cell").forEach(b => b.onclick = () => {
+    const v = list[+b.dataset.j], now = !on.has(v);
+    now ? on.add(v) : on.delete(v);
+    b.classList.toggle("t4", now); b.setAttribute("aria-pressed", now);
+    b.querySelector("small").textContent = now ? v.sk : v.py; // shows the meaning, so a wrong guess can be taken back
+  });
+  const commit = () => { on.forEach(v => markKnown(v)); checkAch(); };
+  back.onclick = home;
+  hm.onclick = () => { commit(); home(); };
+  nx.onclick = () => { commit(); sortWords(from + list.length - on.size); };
+}
+function topicView(id) {
+  const t = topics.find(x => x.id === id), all = vocab.filter(v => v.g === id), left = all.filter(v => !vKnown(v)).length;
+  keyHandler = e => e.key === "Escape" && home();
+  $(`<div class="top"><button class="x" id="back">←</button><b>${t.i} ${esc(t.t)}</b><span class="pill" style="margin-left:auto">${all.length - left}/${all.length}</span></div>
+  ${left ? `<div class="next row" style="margin:0 0 16px"><button class="btn red" id="learn">Naučiť sa ${Math.min(left, V_ROUND)} z tejto témy</button></div>` : ""}
+  <div class="ex slist">${all.map(v => `<button data-a="${v.a}" class="${vKnown(v) ? "kn" : ""}"><span class="st">${vKnown(v) ? "✓" : "○"}</span><span class="zh">${esc(v.zh)}</span><span class="m"><span class="p">${esc(v.py)}</span><span class="e">${esc(v.sk)}${trEn(v)}</span></span></button>`).join("")}</div>`);
+  wirePlays(); back.onclick = home;
+  if (left) learn.onclick = () => wordRound({topic: id});
+}
+function renderWord(item) {
+  const v = V[item.k.slice(2)];
+  if (noListen() && item.type === "v-ear") item.type = "v-read";
+  const t = item.type, base = {audio: v.a, v: true, fb: `<span class="zh">${esc(v.zh)}</span> <b style="color:var(--red)">${esc(v.py)}</b> — ${esc(v.sk)}`};
+  if (t === "v-say") return {...base, opts: [], speak: true, custom: true,
+    q: `<div class="prompt">${esc(v.sk)}${trEn(v)}</div><p class="hint">🗣️ Povedz to nahlas po čínsky</p><p class="center"><button class="btn" id="reveal">Ukáž odpoveď</button></p>`};
+  const opts = shuffle([v, ...vDistractors(v)]), toZh = t === "v-pick";
+  const q = t === "v-ear" ? bigPlay("Čo to znamená?") : toZh ? `<div class="prompt">${esc(v.sk)}${trEn(v)}</div><p class="hint">Ako sa to povie?</p>`
+    : `<div class="${v.zh.length > 2 ? "mid" : "big"} zh">${esc(v.zh)}</div>${(S.srs[item.k]?.box || 0) <= 1 ? `<div class="py">${esc(v.py)}</div>` : ""}<p class="hint">Čo to znamená?</p>`;
+  return {...base, autoplay: t === "v-ear", q,
+    opts: opts.map(x => ({html: toZh ? `<span class="zh vz">${esc(x.zh)}</span><small class="vp">${esc(x.py)}</small>` : esc(x.sk), ok: x === v}))};
 }
 
 // ---------- sentences: learn, browse, shadow ----------
@@ -1113,6 +1286,7 @@ function renderSent(item) {
       <p class="center"><button class="btn" id="reveal">Ukáž odpoveď</button></p>`};
 }
 function render(item) {
+  if (isV(item.k)) return renderWord(item);
   if (item.k[0] === "s") return renderSent(item);
   if (noListen() && item.type === "ear") item.type = pick(["c2m", "m2c"]);
   if (noListen() && item.type === "w-ear") item.type = pick(["w-zh2en", "w-en2zh"]);
@@ -1176,11 +1350,12 @@ function quiz(items, opt = {}) {
       <div class="fb" id="fb"></div>
     </div>
     <div class="next" id="nxw" style="visibility:hidden"><button class="btn" id="nx">Ďalej →</button></div>`);
-    q.onclick = home;
+    q.onclick = () => { goalModal = false; home(); };
     const rep = document.getElementById("rep"); if (rep) rep.onclick = () => play(r.audio, 0, true);
     const nl = document.getElementById("nolisten"); if (nl) nl.onclick = () => { setNoListen(true); show(); };
     if (r.autoplay) play(r.audio);
     let done = false;
+    const shownAt = Date.now();
     const answer = (j, res) => {
       if (done) return; done = true;
       const custom = r.draw || r.custom, btns = document.querySelectorAll(".opt"), idk = j === -1;
@@ -1193,7 +1368,16 @@ function quiz(items, opt = {}) {
       if (r.speak) document.getElementById("reveal")?.parentElement.remove();
       btns.forEach((b, x) => { b.disabled = true; if (r.opts[x].ok) b.classList.add("ok"); });
       let rate = false;
-      if (!opt.free || known(item.k)) if (!graded.has(item.k) || !ok) { graded.add(item.k); if (ok) rate = true; else doGrade(item.k, false); }
+      if (r.v) {
+        // words grade themselves: no rating buttons, except for saying aloud
+        const rec = S.srs[item.k], early = opt.free && (!rec || rec.due > Date.now());
+        if (!rec && !opt.free) countNewWord();
+        if (!graded.has(item.k) || !ok) {
+          graded.add(item.k);
+          if (ok && r.speak) rate = true;
+          else if (!ok ? rec || !opt.free : !early) grade(item.k, ok, rec && rec.box > 0 && Date.now() - shownAt < V_FAST_MS + (r.autoplay ? 1000 : 0) ? 2 : 1);
+        }
+      } else if (!opt.free || known(item.k)) if (!graded.has(item.k) || !ok) { graded.add(item.k); if (ok) rate = true; else doGrade(item.k, false); }
       answered(ok, item.k, item.type + (item.blind ? "-blind" : ""), idk);
       if (ok) {
         right++; combo++; S.maxCombo = Math.max(S.maxCombo, combo);
@@ -1221,10 +1405,11 @@ function quiz(items, opt = {}) {
       checkAch();
       if (opt.boss != null && hearts <= 0) { setTimeout(fail, 1300); return; }
       if (rate) {
-        const opts = [[-1, "😶", "Neviem"], [0, "🤏", "Skoro viem"], [1, "🙂", "Dobre viem"], [2, "😎", "Mega easy"]];
-        nxw.innerHTML = `<div class="rate">${opts.map(([st, e, t], x) => `<button class="rbtn" data-st="${st}"><kbd>${x + 1}</kbd>${e} ${t}<small>${st < 0 ? "znova teraz" : fmtIval(ivalMs(item.k, st))}</small></button>`).join("")}</div>`;
+        const opts = r.v ? [[-1, "😶", "Neviem"], [1, "🙂", "Viem"]] : [[-1, "😶", "Neviem"], [0, "🤏", "Skoro viem"], [1, "🙂", "Dobre viem"], [2, "😎", "Mega easy"]];
+        rateSteps = opts.map(o => o[0]);
+        nxw.innerHTML = `<div class="rate ${r.v ? "two" : ""}">${opts.map(([st, e, t], x) => `<button class="rbtn" data-st="${st}"><kbd>${x + 1}</kbd>${e} ${t}<small>${st < 0 ? "znova teraz" : fmtIval(ivalMs(item.k, st))}</small></button>`).join("")}</div>`;
         nxw.style.visibility = "visible";
-        rateFn = st => { rateFn = null; doGrade(item.k, st >= 0, Math.max(st, 0));
+        rateFn = st => { rateFn = null; if (!r.v || (S.srs[item.k] && (st < 0 || !opt.free || S.srs[item.k].due <= Date.now()))) doGrade(item.k, st >= 0, Math.max(st, 0));
           if (st < 0 && !retry.has(item.k)) { retry.add(item.k); items.push({...item}); } if (st === 2) { floatText("😎", nxw); for (let x = items.length - 1; x > i; x--) if (items[x].k === item.k) { items.splice(x, 1); total--; } } next(); };
         nxw.querySelectorAll(".rbtn").forEach(b => b.onclick = () => rateFn && rateFn(+b.dataset.st));
         return;
@@ -1232,7 +1417,7 @@ function quiz(items, opt = {}) {
       nxw.style.visibility = "visible";
       if (ok && !r.s) setTimeout(() => { if (items[i] === item && document.body.contains(nx)) next(); }, r.draw ? 1600 : 1000);
     };
-    let rateFn = null;
+    let rateFn = null, rateSteps = [];
     const next = () => { i++; show(); };
     document.querySelectorAll(".opt").forEach(b => b.onclick = () => answer(+b.dataset.j));
     const idkB = document.getElementById("idk"); if (idkB) idkB.onclick = () => answer(-1);
@@ -1274,7 +1459,7 @@ function quiz(items, opt = {}) {
     keyHandler = e => {
       if (!done && buildKey && (e.key === "Backspace" || e.key === "Enter" || (e.key >= "1" && e.key <= "9"))) buildKey(e);
       else if (!done && r.speak && (e.key === " " || e.key === "Enter")) { e.preventDefault(); answer(null, true); }
-      else if (rateFn && e.key >= "1" && e.key <= "4") rateFn(+e.key - 2);
+      else if (rateFn && e.key >= "1" && e.key <= "" + rateSteps.length) rateFn(rateSteps[+e.key - 1]);
       else if (rateFn && (e.key === " " || e.key === "Enter")) { e.preventDefault(); rateFn(1); }
       else if (!done && r.opts.length && e.key >= "1" && e.key <= "4") answer(+e.key - 1);
       else if (!done && !r.draw && e.key === "0") answer(-1);
@@ -1300,12 +1485,32 @@ function quiz(items, opt = {}) {
     if (opt.boss != null) { if (!opt.noCrown) { crown = !S.crowns[opt.boss]; S.crowns[opt.boss] = S.crowns[opt.boss] || dayStr(); } gainXP(50); xp += 50; save(); }
     if (perfect && !opt.boss) { gainXP(20); xp += 20; }
     checkAch();
-    const go = () => opt.then ? opt.then() : summary();
+    const go = () => opt.then ? opt.then() : opt.words ? wordSummary() : summary();
     const after = () => goalModal ? (goalModal = false, sfx.lvl(), burst(innerWidth / 2, innerHeight / 3, 120),
-      modal(`<div class="huge">🔥</div><h2>Denný cieľ splnený!</h2><p>Séria: <b>${S.streak} ${S.streak === 1 ? "deň" : S.streak < 5 ? "dni" : "dní"}</b><br>Príď zajtra, nech oheň nezhasne.</p>`, go)) : go();
+      modal(`<div class="huge">🔥</div><h2>Dnešné slová máš!</h2><p>Séria: <b>${S.streak} ${plDni(S.streak)}</b><br>Môžeš to s čistým svedomím zavrieť.</p>`, go)) : go();
     if (opt.boss != null) { sfx.ach(); burst(innerWidth / 2, innerHeight / 3, 150); modal(`<div class="huge">${opt.noCrown ? "📝" : "👑"}</div><h2>${crown ? "Korunka získaná!" : "Skúška zvládnutá!"}</h2><p>${opt.bossTitle ? esc(opt.bossTitle) : `Lekcia ${opt.boss + 1}: ${esc(lessons[opt.boss])}`}<br>+50 XP</p>`, after); }
     else after();
   };
+  const wordSummary = () => {
+    const kv = countKnownVocab(), d = dueWords().length, quota = vQuota(), nt = vNewToday(), more5 = kv < vocab.length;
+    const doneToday = nt >= quota && !d, fresh = opt.fresh || [];
+    $(`<div class="panel end pop">
+      <div class="seal" style="margin:0 auto;width:64px;height:64px;font-size:34px">${perfectRound() ? "棒" : "好"}</div>
+      <div class="score">${kv}</div>
+      <p>${plSlov(kv)} z ${vocab.length} · dnes ${nt}/${quota} nových · +${xp} XP</p>
+      <div class="bar" style="max-width:360px;margin:0 auto 10px"><i style="width:${kv / vocab.length * 100}%"></i></div>
+      ${fresh.length ? `<div class="ex">${fresh.map(v => `<button data-a="${v.a}"><span class="zh">${esc(v.zh)}</span><span class="p">${esc(v.py)}</span><span class="e">${esc(v.sk)}</span></button>`).join("")}</div>` : ""}
+      <div class="next row">${doneToday
+        ? `<button class="btn red" id="hm">Na dnes stačí ✓</button>${more5 ? `<button class="btn ghost" id="more">+ 5 navyše</button>` : ""}`
+        : `<button class="btn red" id="more">Ešte kolo →</button><button class="btn ghost" id="hm">Domov</button>`}</div>
+    </div>`);
+    wirePlays();
+    hm.onclick = home;
+    const mb = document.getElementById("more");
+    if (mb) mb.onclick = () => wordRound({extra: doneToday, topic: vocab.some(v => v.g === opt.topic && !vKnown(v)) ? opt.topic : undefined});
+    keyHandler = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); (doneToday ? hm : mb).click(); } if (e.key === "Escape") home(); };
+  };
+  const perfectRound = () => wrong === 0 && total >= 5;
   const summary = () => {
     keyHandler = e => (e.key === " " || e.key === "Enter") && (e.preventDefault(), more.click());
     const u = opt.unlocked || [], tz = teaser(), lv = LV(S.xp), d = due().length;
@@ -1314,7 +1519,7 @@ function quiz(items, opt = {}) {
     $(`<div class="panel end pop">
       <div class="seal" style="margin:0 auto;width:64px;height:64px;font-size:34px">${perfect ? "棒" : right >= wrong * 2 ? "好" : "加油"}</div>
       <div class="score">${right}/${right + wrong}</div>
-      <p>${perfect ? "💯 Bez chyby! +20 XP bonus<br>" : ""}+${xp} XP · dnes ${S.done}/${GOAL}${S.done >= GOAL ? " ✅" : ""}</p>
+      <p>${perfect ? "💯 Bez chyby! +20 XP bonus<br>" : ""}+${xp} XP</p>
       <div class="lvl" style="max-width:360px;margin:0 auto 10px"><b>Lv ${lv.l}</b><div class="bar"><i style="width:${lv.x / lv.need * 100}%"></i></div>${lv.need - lv.x} do Lv ${lv.l + 1}</div>
       ${u.length ? `<div class="unlock"><b>🔓 Odomknuté slová z Anki (${u.length})</b>${wordList(u)}</div>` : ""}
       ${tz ? `<button class="tease" id="tease"><span class="zh">${tz.c.c}</span><div><b>Ešte 1 znak → +${tz.ws.length} ${tz.ws.length === 1 ? "slovo" : tz.ws.length < 5 ? "slová" : "slov"}</b><br><small>${tz.ws.slice(0, 4).map(w => esc(w.zh)).join(" · ")}</small></div></button>` : ""}
@@ -1330,8 +1535,8 @@ function quiz(items, opt = {}) {
 
 // ---------- speed ----------
 function speed() {
-  const pool = chars.filter(c => charKnown(c.c));
-  const src = pool.length >= 8 ? pool : chars.slice(0, 40);
+  const pool = vocab.filter(vKnown);
+  const src = pool.length >= 12 ? pool : vocab.slice(0, 40);
   let score = 0, combo = 0, t = 60, cur;
   $(`<div class="top"><button class="x" id="q">×</button><div class="bar"><i id="tb" style="width:100%;transition:width 1s linear"></i></div><span class="timer" id="tm">60</span></div>
   <div class="panel" id="card"><div class="big" id="ch"></div>
@@ -1355,17 +1560,17 @@ function speed() {
   const nextQ = () => {
     if (t <= 0) return;
     cur = pick(src.filter(x => x !== cur));
-    const seen = new Set([cur.m]), opts = [cur];
-    for (const x of shuffle(src.length >= 4 ? src : chars)) { if (opts.length >= 4) break; if (!seen.has(x.m)) { seen.add(x.m); opts.push(x); } }
+    const opts = [cur];
+    for (const x of [...shuffle(src), ...shuffle(vocab)]) { if (opts.length >= 4) break; if (!opts.some(y => x === y || vClash(x, y))) opts.push(x); }
     const o = shuffle(opts);
     window.__ok = o.indexOf(cur);
-    ch.textContent = cur.c; ch.className = "big pop";
-    op.innerHTML = o.map((x, j) => `<button class="opt" data-j="${j}"><kbd>${j + 1}</kbd>${esc(x.m)}</button>`).join("");
+    ch.textContent = cur.zh; ch.className = (cur.zh.length > 2 ? "mid" : "big") + " zh pop";
+    op.innerHTML = o.map((x, j) => `<button class="opt" data-j="${j}"><kbd>${j + 1}</kbd>${esc(x.sk)}</button>`).join("");
     let locked = false;
     const ans = j => {
       if (locked) return; locked = true;
       const b = op.children[j];
-      answered(o[j] === cur, "c:" + cur.c, "speed");
+      answered(o[j] === cur, "v:" + cur.zh, "speed");
       if (o[j] === cur) { score++; combo++; t++; S.maxCombo = Math.max(S.maxCombo, combo); sfx.ok(combo); burstAt(b, 10); floatText("+1 s", tm); nextQ(); }
       else { combo = 0; t = Math.max(0, t - 3); sfx.bad(); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); b.classList.add("bad"); op.children[o.indexOf(cur)].classList.add("ok"); floatText("−3 s", tm); setTimeout(nextQ, 600); }
       upd(); sc.textContent = score; cb.textContent = combo >= 3 ? "🔥×" + combo : "";
