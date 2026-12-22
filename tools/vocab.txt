@@ -1,0 +1,517 @@
+# 1000 practical words for the trip, by topic. "T id|title|icon" starts a topic.
+# Lines start with a tier (1 = learn first ... 4 = last). Then either words that are already in lex.txt,
+# separated by spaces, or one new word: zh|pinyin|slovak|english (also overrides a gloss from lex.txt).
+T core|Základ|🧩
+1 我 你 他 她 我们 谢谢 请 什么 谁 哪儿 怎么 有 没有 对 可以 请问 不好意思 对不起
+1 不|bù|nie; ne-|not; no
+1 是|shì|byť; áno|to be; yes
+1 这个|zhège|tento; toto|this one
+1 好|hǎo|dobrý; dobre|good; well
+1 你好|nǐ hǎo|ahoj; dobrý deň|hello
+1 不要|bú yào|nechcem; bez|don't want; without
+1 不是|bú shì|nie je; nie|is not; no
+1 那个|nàge|tamten; tamto|that one
+1 要|yào|chcieť; dám si|to want; I'll have
+1 再见|zàijiàn|dovidenia|goodbye
+2 你们 他们 这儿 那儿 哪里 为什么 也 都 很 太 吗 多 少 还 再 和 没关系 不用
+2 不客气|bú kèqi|nie je za čo|you're welcome
+2 的|de|(privlastnenie: 我的 = môj)|(possession: 我的 = my)
+2 了|le|(hotovo; zmena: 饿了 = vyhladol som)|(done; change)
+2 呢|ne|(a čo…?: 你呢 = a ty?)|(what about…?: 你呢 = and you?)
+2 吧|ba|(návrh: 走吧 = poďme)|(suggestion: 走吧 = let's go)
+2 在|zài|byť (niekde); v|to be at; in
+3 您 这里 那里 哪 这 那 自己 别人 有人 别 没 只有 这些 那些 这样 怎么样 其他 一些 每个 大家 当然 真的 行 不行
+3 多少|duōshao|koľko|how much; how many
+3 怎么办|zěnme bàn|čo teraz?; čo robiť?|what to do?
+3 过|guo|(už som to zažil: 吃过 = už som jedol)|(past experience: 吃过 = have eaten)
+4 比 从 跟 最 更 特别 一样 所有 这么
+4 什么时候|shénme shíhou|kedy|when
+2 几|jǐ|koľko (málo, do 10)|how many (few)
+2 一起|yìqǐ|spolu (s niekým)|together
+T food|Jedlo a pitie|🍜
+1 吃 喝 水 茶 咖啡 啤酒 米饭 面条 肉 菜单 好吃 辣 服务员 饿 渴
+1 买单|mǎi dān|účet, prosím; zaplatiť účet|the bill, please
+1 牛肉|niúròu|hovädzie mäso|beef
+1 鸡肉|jīròu|kuracie mäso|chicken
+1 猪肉|zhūròu|bravčové mäso|pork
+1 不辣|bú là|neštipľavé|not spicy
+1 筷子|kuàizi|paličky (na jedenie)|chopsticks
+1 餐厅|cāntīng|reštaurácia|restaurant
+2 菜 鱼 鸡蛋 饺子 打包 水果 杯子 牛奶 干杯 好喝 早饭 晚饭 吃饱 苹果
+2 香菜|xiāngcài|koriander|cilantro
+2 蔬菜|shūcài|zelenina|vegetables
+2 汤|tāng|polievka|soup
+2 包子|bāozi|parená plnená buchta|steamed stuffed bun
+2 炒饭|chǎofàn|smažená ryža|fried rice
+2 火锅|huǒguō|hotpot|hotpot
+2 勺子|sháozi|lyžica|spoon
+2 叉子|chāzi|vidlička|fork
+2 冰|bīng|ľad|ice
+2 矿泉水|kuàngquánshuǐ|minerálka|mineral water
+2 可乐|kělè|kola|cola
+2 果汁|guǒzhī|džús|juice
+2 奶茶|nǎichá|mliečny čaj|milk tea
+2 甜|tián|sladký|sweet
+2 午饭|wǔfàn|obed (jedlo)|lunch
+2 小吃|xiǎochī|street food; malé jedlá|street food; snacks
+2 点菜|diǎn cài|objednať si jedlo|to order food
+2 微辣|wēi là|jemne pikantné|mildly spicy
+2 推荐|tuījiàn|odporučiť|to recommend
+2 面包|miànbāo|chlieb; pečivo|bread
+3 烤鸭 酒
+3 羊肉|yángròu|jahňacie; baranina|lamb; mutton
+3 海鲜|hǎixiān|morské plody|seafood
+3 虾|xiā|kreveta|shrimp
+3 豆腐|dòufu|tofu|tofu
+3 土豆|tǔdòu|zemiak|potato
+3 西红柿|xīhóngshì|paradajka|tomato
+3 炒面|chǎomiàn|smažené rezance|fried noodles
+3 拉面|lāmiàn|ťahané rezance|pulled noodles
+3 米粉|mǐfěn|ryžové rezance|rice noodles
+3 小笼包|xiǎolóngbāo|plnené knedličky s vývarom|soup dumplings
+3 烧烤|shāokǎo|grilované jedlo|barbecue
+3 素食|sùshí|vegetariánske jedlo|vegetarian food
+3 盐|yán|soľ|salt
+3 糖|táng|cukor; cukrík|sugar; candy
+3 酸|suān|kyslý|sour
+3 咸|xián|slaný|salty
+3 苦|kǔ|horký (chuť)|bitter
+3 辣椒|làjiāo|čili paprička|chili pepper
+3 香蕉|xiāngjiāo|banán|banana
+3 草莓|cǎoméi|jahoda|strawberry
+3 橙子|chéngzi|pomaranč|orange
+3 西瓜|xīguā|melón|watermelon
+3 蛋糕|dàngāo|torta; koláč|cake
+3 冰淇淋|bīngqílín|zmrzlina|ice cream
+3 巧克力|qiǎokèlì|čokoláda|chocolate
+3 外卖|wàimài|donáška jedla|food delivery
+3 夜市|yèshì|nočný trh|night market
+3 早餐|zǎocān|raňajky (v hoteli)|breakfast
+3 绿茶|lǜchá|zelený čaj|green tea
+3 红酒|hóngjiǔ|červené víno|red wine
+3 盘子|pánzi|tanier|plate
+3 新鲜|xīnxiān|čerstvý|fresh
+3 味道|wèidào|chuť|taste
+3 加冰|jiā bīng|s ľadom|with ice
+3 去冰|qù bīng|bez ľadu|no ice
+4 鸭肉|yāròu|kačacie mäso|duck meat
+4 螃蟹|pángxiè|krab|crab
+4 蘑菇|mógu|huby|mushrooms
+4 黄瓜|huángguā|uhorka|cucumber
+4 大蒜|dàsuàn|cesnak|garlic
+4 姜|jiāng|zázvor|ginger
+4 葱|cōng|jarná cibuľka|scallion
+4 醋|cù|ocot|vinegar
+4 酱油|jiàngyóu|sójová omáčka|soy sauce
+4 花生|huāshēng|arašidy|peanuts
+4 坚果|jiānguǒ|orechy|nuts
+4 豆浆|dòujiāng|sójové mlieko|soy milk
+4 红茶|hóngchá|čierny čaj|black tea
+4 白酒|báijiǔ|čínska pálenka|Chinese liquor
+4 葡萄|pútao|hrozno|grapes
+4 芒果|mángguǒ|mango|mango
+4 饼干|bǐnggān|sušienky|cookies
+4 零食|língshí|maškrty|snacks
+4 油|yóu|olej; mastný|oil; oily
+4 炒|chǎo|smažiť na panvici|to stir-fry
+4 烤|kǎo|piecť; grilovať|to roast; to grill
+4 餐巾纸|cānjīnzhǐ|servítka|napkin
+4 刀|dāo|nôž|knife
+4 尝|cháng|ochutnať|to taste
+4 中辣|zhōng là|stredne pikantné|medium spicy
+4 特色菜|tèsècài|špecialita podniku|house specialty
+2 面|miàn|rezance; cestoviny|noodles
+2 牛肉面|niúròumiàn|polievka s hovädzím a rezancami|beef noodle soup
+3 冰水|bīng shuǐ|ľadová voda|ice water
+3 温水|wēnshuǐ|vlažná voda|lukewarm water
+T shop|Nákupy a platenie|💴
+1 买 钱 贵 便宜 块 微信 支付宝
+1 多少钱|duōshao qián|koľko to stojí?|how much is it?
+1 太贵了|tài guì le|príliš drahé|too expensive
+1 二维码|èrwéimǎ|QR kód|QR code
+1 扫码|sǎo mǎ|naskenovať kód|to scan a code
+1 现金|xiànjīn|hotovosť|cash
+1 商店|shāngdiàn|obchod|shop
+2 卖 刷卡 袋子 超市 东西 衣服 鞋 看看
+2 付款|fù kuǎn|zaplatiť|to pay
+2 打折|dǎ zhé|zľava|discount
+2 免费|miǎnfèi|zadarmo|free of charge
+2 便利店|biànlìdiàn|večierka; mini-market|convenience store
+2 纸巾|zhǐjīn|papierové vreckovky|tissues
+2 雨伞|yǔsǎn|dáždnik|umbrella
+2 信用卡|xìnyòngkǎ|kreditná karta|credit card
+2 银行|yínháng|banka|bank
+2 取款机|qǔkuǎnjī|bankomat|ATM
+2 大号|dà hào|veľkosť L|size L
+2 小号|xiǎo hào|veľkosť S|size S
+2 礼物|lǐwù|darček|gift
+2 别的|bié de|iný; niečo iné|other; something else
+2 颜色|yánsè|farba|color
+3 换 卖完 人民币 卡
+3 中号|zhōng hào|veľkosť M|size M
+3 试穿|shìchuān|vyskúšať si (oblečenie)|to try on
+3 退|tuì|vrátiť (tovar)|to return (goods)
+3 发票|fāpiào|faktúra; bloček|receipt; invoice
+3 零钱|língqián|drobné|small change
+3 换钱|huàn qián|zameniť peniaze|to exchange money
+3 欧元|ōuyuán|euro|euro
+3 商场|shāngchǎng|nákupné centrum|shopping mall
+3 市场|shìchǎng|trh; tržnica|market
+3 价格|jiàgé|cena|price
+3 排队|pái duì|stáť v rade|to queue
+3 红色|hóngsè|červená farba|red
+3 黑色|hēisè|čierna farba|black
+3 白色|báisè|biela farba|white
+3 蓝色|lánsè|modrá farba|blue
+3 绿色|lǜsè|zelená farba|green
+3 黄色|huángsè|žltá farba|yellow
+3 裤子|kùzi|nohavice|trousers
+3 外套|wàitào|bunda; kabát|jacket; coat
+3 帽子|màozi|čiapka; klobúk|hat
+3 袜子|wàzi|ponožky|socks
+3 包|bāo|taška; kabelka|bag
+3 背包|bēibāo|batoh|backpack
+3 眼镜|yǎnjìng|okuliare|glasses
+3 口罩|kǒuzhào|rúško|face mask
+3 牙刷|yáshuā|zubná kefka|toothbrush
+3 牙膏|yágāo|zubná pasta|toothpaste
+3 纪念品|jìniànpǐn|suvenír|souvenir
+3 茶叶|cháyè|čajové lístky|tea leaves
+3 元|yuán|jüan (písomne)|yuan (written)
+4 美元 逛街
+4 优惠|yōuhuì|akcia; zvýhodnenie|special offer
+4 收银台|shōuyíntái|pokladňa|checkout counter
+4 裙子|qúnzi|sukňa; šaty|skirt; dress
+4 衬衫|chènshān|košeľa|shirt
+4 T恤|T xù|tričko|T-shirt
+4 毛衣|máoyī|sveter|sweater
+4 围巾|wéijīn|šál|scarf
+4 手表|shǒubiǎo|náramkové hodinky|wristwatch
+4 太阳镜|tàiyángjìng|slnečné okuliare|sunglasses
+4 洗发水|xǐfàshuǐ|šampón|shampoo
+4 防晒霜|fángshàishuāng|krém na opaľovanie|sunscreen
+4 卫生巾|wèishēngjīn|hygienické vložky|sanitary pads
+4 电池|diànchí|batérie|batteries
+4 丝绸|sīchóu|hodváb|silk
+3 一共|yígòng|dokopy (cena)|in total
+4 件|jiàn|(počítadlo oblečenia a vecí)|(measure word: clothes, items)
+T move|Doprava a smer|🚇
+1 去 地铁站 机场 火车站 出租车 左边 右边 票 远 近
+1 地铁|dìtiě|metro|subway
+1 出口|chūkǒu|východ; exit|exit
+1 入口|rùkǒu|vchod|entrance
+1 坐|zuò|ísť (dopravou); sedieť|to take (transport); to sit
+1 停|tíng|zastaviť|to stop
+2 来 到 走 走路 高铁 火车 飞机 打车 师傅 下车 车 前面 后面 旁边 附近 迷路 行李
+2 上车|shàng chē|nastúpiť|to get on; to get in
+2 公交车|gōngjiāochē|mestský autobus|city bus
+2 地图|dìtú|mapa|map
+2 地址|dìzhǐ|adresa|address
+2 直走|zhí zǒu|ísť rovno|to go straight
+2 左转|zuǒ zhuǎn|zabočiť doľava|to turn left
+2 右转|yòu zhuǎn|zabočiť doprava|to turn right
+2 换乘|huànchéng|prestúpiť (metro, vlak)|to transfer
+2 对面|duìmiàn|oproti|across; opposite
+2 座位|zuòwèi|miesto na sedenie|seat
+2 几点|jǐ diǎn|o koľkej?|what time?
+2 车站|chēzhàn|zastávka; stanica|stop; station
+2 安检|ānjiǎn|bezpečnostná kontrola|security check
+3 里面 外面 上面 下面 路 开车 离开 站 这边 那边 船 位置
+3 自行车|zìxíngchē|bicykel|bicycle
+3 车票|chēpiào|cestovný lístok|train or bus ticket
+3 机票|jīpiào|letenka|plane ticket
+3 登机牌|dēngjīpái|palubný lístok|boarding pass
+3 登机口|dēngjīkǒu|nástupná brána; gate|boarding gate
+3 航班|hángbān|let (spoj)|flight
+3 签证|qiānzhèng|vízum|visa
+3 海关|hǎiguān|colnica|customs
+3 站台|zhàntái|nástupište|platform
+3 方向|fāngxiàng|smer|direction
+3 路口|lùkǒu|križovatka|intersection
+3 红绿灯|hónglǜdēng|semafor|traffic light
+3 堵车|dǔ chē|zápcha (na ceste)|traffic jam
+3 晚点|wǎndiǎn|meškať (vlak, let)|to be delayed
+3 取消|qǔxiāo|zrušiť|to cancel
+3 司机|sījī|vodič|driver
+3 号线|hào xiàn|linka metra (číslo)|metro line (number)
+3 东|dōng|východ (svetová strana)|east
+3 南|nán|juh|south
+3 西|xī|západ|west
+3 北|běi|sever|north
+3 行李箱|xínglixiāng|kufor|suitcase
+3 中间|zhōngjiān|v strede; medzi|in the middle
+3 靠窗|kào chuāng|pri okne|by the window
+4 左 右 骑 离
+4 过道|guòdào|ulička (vo vlaku, v lietadle)|aisle
+4 航站楼|hángzhànlóu|terminál|terminal
+4 托运|tuōyùn|odbaviť batožinu|to check in luggage
+4 寄存|jìcún|dať do úschovne|to leave in storage
+4 二等座|èrděngzuò|druhá trieda (vlak)|second class seat
+4 一等座|yīděngzuò|prvá trieda (vlak)|first class seat
+4 单程|dānchéng|jednosmerný (lístok)|one-way
+4 往返|wǎngfǎn|spiatočný (lístok)|round trip
+4 售票处|shòupiàochù|pokladňa na lístky|ticket office
+4 电梯|diàntī|výťah|elevator
+4 桥|qiáo|most|bridge
+4 街|jiē|ulica|street
+4 公里|gōnglǐ|kilometer|kilometer
+4 米|mǐ|meter|meter
+4 安全带|ānquándài|bezpečnostný pás|seat belt
+4 导航|dǎoháng|navigácia|navigation
+2 滴滴|Dīdī|čínsky Uber (appka)|Chinese Uber (app)
+3 高德地图|Gāodé Dìtú|čínska mapová appka|Chinese maps app
+4 紧急出口|jǐnjí chūkǒu|núdzový východ|emergency exit
+T hotel|Hotel|🏨
+1 酒店 房间 护照 厕所 洗手间 密码
+1 Wi-Fi|wi-fi|Wi-Fi|Wi-Fi
+1 名字|míngzi|meno|name
+1 充电|chōng diàn|nabíjať|to charge
+2 住 退房 空调 热水 坏 楼 钥匙 门
+2 预订|yùdìng|rezervovať; rezervácia|to book; reservation
+2 入住|rùzhù|ubytovať sa; check-in|to check in
+2 前台|qiántái|recepcia|front desk
+2 房卡|fángkǎ|karta od izby|room key card
+2 充电宝|chōngdiànbǎo|powerbanka|power bank
+2 充电器|chōngdiànqì|nabíjačka|charger
+2 插座|chāzuò|elektrická zásuvka|power outlet
+2 卫生纸|wèishēngzhǐ|toaletný papier|toilet paper
+2 床|chuáng|posteľ|bed
+2 洗澡|xǐ zǎo|sprchovať sa; kúpať sa|to take a shower
+3 睡觉 起床 休息 安静 桌子 椅子 放 电
+3 换房间|huàn fángjiān|vymeniť izbu|to change rooms
+3 押金|yājīn|záloha; kaucia|deposit
+3 单人间|dānrénjiān|jednolôžková izba|single room
+3 双人间|shuāngrénjiān|dvojlôžková izba|double room
+3 毛巾|máojīn|uterák|towel
+3 被子|bèizi|paplón|blanket
+3 灯|dēng|svetlo; lampa|light; lamp
+3 窗户|chuānghu|okno|window
+3 吵|chǎo|hlučný|noisy
+3 打扫|dǎsǎo|upratať|to clean
+3 修|xiū|opraviť|to repair
+3 信号|xìnhào|signál|signal
+3 签字|qiān zì|podpísať sa|to sign
+4 大床房|dàchuángfáng|izba s manželskou posteľou|room with a double bed
+4 吹风机|chuīfēngjī|fén|hair dryer
+4 洗衣服|xǐ yīfu|prať oblečenie|to do laundry
+4 洗衣机|xǐyījī|práčka|washing machine
+4 转换插头|zhuǎnhuàn chātóu|adaptér do zásuvky|plug adapter
+4 垃圾桶|lājītǒng|smetný kôš|trash can
+3 身份证|shēnfènzhèng|občiansky preukaz|ID card
+3 女厕|nǚcè|dámske WC|women's restroom
+3 男厕|náncè|pánske WC|men's restroom
+4 晚安
+T talk|Dohovoriť sa|💬
+1 听不懂 英文 中文 懂 知道 说 帮
+1 不知道|bù zhīdào|neviem|I don't know
+1 看不懂|kàn bu dǒng|nerozumiem (napísanému)|can't understand (reading)
+1 慢一点|màn yìdiǎn|pomalšie|slower
+1 等一下|děng yíxià|počkaj chvíľu|wait a moment
+2 会 能 想 喜欢 手机 翻译 写 问 告诉 问题 帮忙 没事 明白 打电话 电话
+2 再说一遍|zài shuō yí biàn|zopakujte to|say it again
+2 意思|yìsi|význam|meaning
+2 叫|jiào|volať sa; zavolať|to be called; to call
+2 照片|zhàopiàn|fotka|photo
+2 加微信|jiā Wēixìn|pridať sa na WeChate|to add on WeChat
+3 听 看 读 字 回答 信息 发 麻烦 随便 算了 抱歉 收到
+3 网|wǎng|internet; sieť|internet; network
+3 上网|shàng wǎng|byť na internete|to go online
+3 手机卡|shǒujīkǎ|SIM karta|SIM card
+3 号码|hàomǎ|číslo (telefónu)|number (phone)
+3 软件|ruǎnjiàn|aplikácia; softvér|app; software
+3 下载|xiàzài|stiahnuť (aplikáciu)|to download
+3 联系|liánxì|kontaktovať|to contact
+4 聊天儿 电脑 游戏 开玩笑 建议 感谢 听说
+4 验证码|yànzhèngmǎ|overovací kód (SMS)|verification code
+4 流量|liúliàng|mobilné dáta|mobile data
+4 视频|shìpín|video|video
+2 没问题|méi wèntí|bez problémov|no problem
+3 加油
+T health|Zdravie a núdza|🚑
+1 医院 药店 医生 警察 救命
+1 小心|xiǎoxīn|pozor; opatrne|careful
+1 药|yào|liek|medicine
+1 过敏|guòmǐn|alergia; alergický|allergy; allergic
+1 不舒服|bù shūfu|je mi zle|to feel unwell
+1 疼|téng|bolieť|to hurt
+2 头疼 生病 危险 安全 钱包 找不到 帮助 受伤 丢
+2 肚子疼|dùzi téng|bolí brucho|stomachache
+2 拉肚子|lā dùzi|mať hnačku|to have diarrhea
+2 发烧|fā shāo|mať horúčku|to have a fever
+2 感冒|gǎnmào|prechladnutie|a cold
+2 报警|bào jǐng|zavolať políciu|to call the police
+2 大使馆|dàshǐguǎn|veľvyslanectvo|embassy
+2 救护车|jiùhùchē|sanitka|ambulance
+3 身体 头 手 眼睛 偷 检查 严重 骗 冷静
+3 咳嗽|késou|kašľať|to cough
+3 想吐|xiǎng tù|chce sa mi zvracať|to feel like vomiting
+3 头晕|tóu yūn|točí sa mi hlava|dizzy
+3 牙疼|yá téng|bolí zub|toothache
+3 嗓子|sǎngzi|hrdlo|throat
+3 小偷|xiǎotōu|zlodej|thief
+3 止痛药|zhǐtòngyào|liek proti bolesti|painkiller
+3 创可贴|chuāngkětiē|leukoplast|band-aid
+3 脚|jiǎo|chodidlo; noha|foot
+3 腿|tuǐ|noha (celá)|leg
+3 保险|bǎoxiǎn|poistenie|insurance
+3 着火|zháo huǒ|horieť; požiar|to be on fire
+4 肚子 注意
+4 耳朵|ěrduo|ucho|ear
+4 牙|yá|zub|tooth
+4 血|xuè|krv|blood
+4 怀孕|huáiyùn|tehotná|pregnant
+4 急诊|jízhěn|pohotovosť|emergency room
+4 蚊子|wénzi|komár|mosquito
+T num|Čísla a množstvo|🔢
+1 一 两 三 四 五 六 七 八 九 十 个 一百
+1 二|èr|dva (číslica)|two (digit)
+2 零 半 一点 杯 瓶 碗 份 位 二十 五十
+2 千|qiān|tisíc|thousand
+2 万|wàn|desaťtisíc|ten thousand
+2 百|bǎi|stovka|hundred
+3 张 斤 次 条 第一 十一 十二 够 差不多 很多
+3 双|shuāng|pár (topánky, paličky)|pair
+3 一半|yíbàn|polovica|half
+3 公斤|gōngjīn|kilogram|kilogram
+4 种 大概 至少
+4 盒|hé|krabička; škatuľa|box
+4 本|běn|(počítadlo kníh)|(measure word: books)
+T time|Čas a dni|🕐
+1 今天 明天 现在 早上 晚上 点
+1 时间|shíjiān|čas|time
+2 昨天 上午 下午 中午 分钟 小时 天 等 马上 星期六 星期天 星期几 早
+2 晚|wǎn|neskoro; noc (v hoteli)|late; night (at a hotel)
+2 后天|hòutiān|pozajtra|the day after tomorrow
+3 星期一 星期二 星期三 星期四 星期五 星期 今晚 周末 号 月 年 已经 先 然后 以后 以前 刚才 每天 快 慢 开始 结束 多久
+3 准时|zhǔnshí|načas; presne|on time
+3 前天|qiántiān|predvčerom|the day before yesterday
+3 这周|zhè zhōu|tento týždeň|this week
+3 下周|xià zhōu|budúci týždeň|next week
+4 今年 明年
+4 去年|qùnián|minulý rok|last year
+4 分 生日 昨晚 最近 经常 有时 总是 一直 下次 春节 很快 久
+4 春天|chūntiān|jar|spring
+T do|Slovesá|🏃
+2 做 找 拿 用 给 看见 忘 送
+2 试|shì|skúsiť|to try
+2 开门|kāi mén|otvoriť; je otvorené|to open; to be open
+2 关门|guān mén|zatvoriť; je zatvorené|to close; to be closed
+2 关|guān|zavrieť; vypnúť|to close; to turn off
+2 进|jìn|vojsť|to enter
+2 出|chū|vyjsť|to go out
+3 工作 学习 玩 穿 带 接 需要 应该 打开 回家
+3 觉得 认识 见面 准备 决定 选 找到 回来 过来 进来 出去 洗 付 听到 坐下
+3 拍|pāi|odfotiť|to take a photo
+3 约|yuē|dohodnúť si stretnutie|to make an appointment
+3 借|jiè|požičať (si)|to borrow; to lend
+3 租|zū|prenajať si|to rent
+3 填|tián|vyplniť (formulár)|to fill in (a form)
+3 按|àn|stlačiť|to press
+3 推|tuī|tlačiť; potlačiť|to push
+3 拉|lā|ťahať; potiahnuť|to pull
+4 爱 记得 相信 担心 笑 跳舞 唱歌 打算 解决 安排 发现 带来 进去 出来 起来 回去 放在 留下 记住 猜 选择 同意 照顾
+4 收|shōu|prijať; zobrať|to receive; to accept
+4 抽烟|chōu yān|fajčiť|to smoke
+4 游泳|yóu yǒng|plávať|to swim
+4 搬|bān|preniesť; sťahovať|to carry; to move
+2 开|kāi|otvoriť; zapnúť|to open; to turn on
+3 上|shàng|ísť hore; nastúpiť; na|to go up; to get on; on
+3 下|xià|ísť dole; vystúpiť; pod|to go down; to get off; under
+T sight|Výlety a počasie|🏯
+1 天气|tiānqì|počasie|weather
+1 拍照|pāi zhào|fotiť|to take photos
+2 长城 故宫 外滩 门票 冷 热 下雨 漂亮 旅游
+2 景点|jǐngdiǎn|pamiatka; turistické miesto|tourist attraction
+2 博物馆|bówùguǎn|múzeum|museum
+2 公园|gōngyuán|park|park
+2 山|shān|hora|mountain
+2 熊猫|xióngmāo|panda|panda
+2 酒吧|jiǔbā|bar|bar
+2 导游|dǎoyóu|sprievodca|tour guide
+3 樱花 表演 地方 有名 城市 花
+3 寺庙|sìmiào|chrám|temple
+3 海|hǎi|more|sea
+3 河|hé|rieka|river
+3 湖|hú|jazero|lake
+3 风景|fēngjǐng|krajina; výhľad|scenery
+3 游客|yóukè|turista|tourist
+3 参观|cānguān|prehliadnuť si|to visit (a sight)
+3 爬山|pá shān|ísť na túru|to hike
+3 散步|sàn bù|prechádzať sa|to take a walk
+3 太阳|tàiyáng|slnko|sun
+3 风|fēng|vietor|wind
+3 下雪|xià xuě|snežiť|to snow
+3 度|dù|stupeň|degree
+3 历史|lìshǐ|história|history
+3 文化|wénhuà|kultúra|culture
+3 按摩|ànmó|masáž|massage
+3 学生票|xuéshēng piào|študentský lístok|student ticket
+4 动物 音乐 电影 猫 狗
+4 天安门|Tiān'ānmén|Námestie nebeského pokoja|Tiananmen
+4 兵马俑|Bīngmǎyǒng|Terakotová armáda|Terracotta Army
+4 晴天|qíngtiān|slnečno; jasno|sunny day
+4 京剧|jīngjù|pekinská opera|Beijing opera
+4 节日|jiérì|sviatok|holiday
+4 夜景|yèjǐng|nočný výhľad|night view
+4 自拍|zìpāi|selfie|selfie
+4 动物园|dòngwùyuán|zoo|zoo
+4 古镇|gǔzhèn|staré mestečko|ancient town
+4 功夫|gōngfu|kung-fu|kung fu
+2 预约|yùyuē|rezervovať si termín vopred|to book a time slot
+3 禁止|jìnzhǐ|zakázané|prohibited
+3 营业|yíngyè|otvorené (prevádzka)|open for business
+T people|Ľudia a krajiny|👥
+1 人 朋友 中国
+1 斯洛伐克|Sīluòfákè|Slovensko|Slovakia
+2 国家 欧洲 北京 上海 爸爸 妈妈 老师 学生 家人 孩子 先生 小姐 贵姓
+2 外国人|wàiguórén|cudzinec|foreigner
+2 中国人|Zhōngguórén|Číňan|Chinese person
+2 女朋友|nǚpéngyou|priateľka (partnerka)|girlfriend
+2 男朋友|nánpéngyou|priateľ (partner)|boyfriend
+2 美女|měinǚ|slečna (oslovenie)|miss (form of address)
+2 帅哥|shuàigē|mladý pán (oslovenie)|young man (form of address)
+3 家 姐姐 妹妹 哥哥 弟弟 男人 女人 老板 公司 学校 老婆 丈夫 儿子 女儿 岁 多大 结婚 父母
+3 美国|Měiguó|USA|USA
+3 同事|tóngshì|kolega|colleague
+3 老公|lǎogōng|manžel (hovorovo)|husband (colloquial)
+3 捷克|Jiékè|Česko|Czech Republic
+3 阿姨|āyí|teta; staršia pani|auntie; older woman
+4 男 女 同学 爷爷 奶奶 兄弟姐妹 大学 大学生 年轻 香港 日本 律师 世界
+4 德国|Déguó|Nemecko|Germany
+4 广州|Guǎngzhōu|Kanton (mesto)|Guangzhou
+4 西安|Xī'ān|Si-an (mesto)|Xi'an
+4 成都|Chéngdū|Čcheng-tu (mesto)|Chengdu
+4 工程师|gōngchéngshī|inžinier|engineer
+3 老外|lǎowài|cudzinec (hovorovo)|foreigner (colloquial)
+T adj|Vlastnosti a pocity|🎨
+1 大|dà|veľký|big
+1 小|xiǎo|malý|small
+2 累 忙 高兴 新 不错 错 太好了
+2 好看|hǎokàn|pekný (na pohľad)|good-looking
+2 饱|bǎo|najedený; sýty|full (after eating)
+3 长 老 重要 可爱 有意思 奇怪 简单 容易 开心 好听 厉害
+3 干净|gānjìng|čistý|clean
+3 难|nán|ťažký (náročný)|difficult
+3 脏|zāng|špinavý|dirty
+3 重|zhòng|ťažký (váha)|heavy
+3 轻|qīng|ľahký (váha)|light (weight)
+3 短|duǎn|krátky|short
+3 方便|fāngbiàn|pohodlný; praktický|convenient
+3 舒服|shūfu|pohodlný; príjemný|comfortable
+3 满|mǎn|plný|full
+3 空|kōng|prázdny; voľný|empty; vacant
+3 无聊|wúliáo|nudný|boring
+4 红 白 不同 清楚 聪明 紧张 生气 讨厌 正常 糟糕 自由 幸福 快乐 认真 努力 棒 直接 有趣 最好
+4 黑|hēi|čierny; tmavý|black; dark
+4 暖和|nuǎnhuo|teplo (príjemne)|warm
+4 凉快|liángkuai|príjemne chladno|pleasantly cool
+4 热闹|rènao|rušný; plný života|lively; bustling
+4 流利|liúlì|plynulý (reč)|fluent
+4 帅|shuài|pekný (muž)|handsome
+4 瘦|shòu|chudý|thin
+3 高|gāo|vysoký|tall; high
+T link|Spojky a rozhovor|🔗
+2 但是 因为 所以 还是 真 非常 一定 可能 就 还有
+2 有点|yǒudiǎn|trochu (nepríjemne)|a bit (unpleasantly)
+3 如果 或者 不过 而且 一下 必须 其实 好像 比较
+4 虽然 除了 关于 为了 不管 完全 也许 到处 刚 正在 才 又 原来 后来 之前 之后 最后 办法 机会 事情 情况 原因 计划 主意 消息 故事 声音 生活 比赛 考试
