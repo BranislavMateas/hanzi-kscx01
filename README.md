@@ -35,3 +35,4 @@ Potom skopíruj `data.js`, `sentences.js`, `vocab.js`, `strokes.js` a súbory z 
 - Dáta ťahov (`strokes.js`) z [hanzi-writer-data](https://github.com/chanind/hanzi-writer-data): Arphic Public License, pozri `licenses/`.
 - Nahrávky sú generované cez [edge-tts](https://github.com/rany2/edge-tts) hlasom `zh-CN-XiaoxiaoNeural`.
 - Vety s odkazom na stranu vychádzajú z učebnice *Integrated Chinese*. Projekt s jej autormi ani vydavateľom nijako nesúvisí a učebnica tu nie je.
+- Písmo [Manrope](https://github.com/sharanda/manrope) (SIL Open Font License) a ikony [Lucide](https://lucide.dev/) sú uložené lokálne. Licencie sú v priečinku `licenses/`.

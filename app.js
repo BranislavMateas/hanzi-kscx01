@@ -458,6 +458,13 @@ function wirePlays() {
 // ---------- home ----------
 const plSlov = n => n === 1 ? "slovo" : n > 1 && n < 5 ? "slová" : "slov";
 const plDni = n => n === 1 ? "deň" : n > 1 && n < 5 ? "dni" : "dní";
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const topicIcons = {
+  core:"puzzle", food:"soup", shop:"shopping-bag", move:"train-front", hotel:"bed-double",
+  talk:"messages-square", health:"heart-pulse", num:"hash", time:"calendar-days", do:"footprints",
+  sight:"mountain-snow", people:"users-round", adj:"smile", link:"link-2"
+};
+const topicBadge = t => `<span class="badge" data-topic="${t.id}">${icon(topicIcons[t.id])}</span>`;
 function home() {
   rollDay(); keyHandler = null;
   const kv = countKnownVocab(), left = vocab.length - kv, dw = dueWords().length, nt = vNewToday(), quota = vQuota();
@@ -466,47 +473,59 @@ function home() {
   const st = liveStreak(), lv = LV(S.xp);
   const atRisk = st > 0 && S.last !== S.today, back = !st && S.last;
   const finish = new Date(Date.now() + Math.max(0, Math.ceil((left - Math.max(0, quota - nt)) / Math.max(1, quota))) * DAY);
-  const cta = fresh ? `▶ ${fresh} ${fresh === 1 ? "nové" : fresh < 5 ? "nové" : "nových"} ${plSlov(fresh)}` : dw ? `▶ Zopakovať ${Math.min(dw, 15)} ${plSlov(Math.min(dw, 15))}` : left ? "+ 5 slov navyše" : "Všetko hotové ✨";
+  const cta = fresh ? `${fresh} ${fresh === 1 ? "nové" : fresh < 5 ? "nové" : "nových"} ${plSlov(fresh)}` : dw ? `Zopakovať ${Math.min(dw, 15)} ${plSlov(Math.min(dw, 15))}` : left ? "+ 5 slov navyše" : "Všetko hotové ✨";
   const tz = teaser();
   const nextL = chars.find(c => !charKnown(c.c))?.l;
   $(`
   <header>
-    <div class="seal">汉</div>
-    <div><h1>Slová do Číny</h1><div class="sub">${kv} z ${vocab.length} slov</div></div>
+    <div class="brand"><div class="seal">汉</div><h1>Slová do Číny</h1></div>
+    <nav>
+      <button data-section="topics">${icon("book-open")} Témy</button>
+      <button data-section="practice">${icon("dumbbell")} Tréning</button>
+      <button data-section="school">${icon("graduation-cap")} Škola</button>
+      <button id="m-col" title="${chars.filter(c => tier('c:' + c.c) === 4).length} zlatých · ${ACH.filter(a => S.ach[a[0]]).length}/${ACH.length} odznakov">${icon("trophy")} Zbierka</button>
+    </nav>
     <div class="stats">
-      <span class="pill ${st ? "hot" : ""}" title="Na sériu stačí jedno slovo denne">🔥 ${st}${S.freeze ? ` <span title="zmrazenie série">❄️${S.freeze}</span>` : ""}</span>
-      <span class="pill xp">✦ ${S.xp}</span>
-      <button class="pill ${noListen() ? "hot" : ""}" id="nlt" title="${noListen() ? "Bez počúvania – klikni pre zapnutie" : "Teraz nemôžem počúvať (na 1 hodinu)"}">${noListen() ? "🙉 do " + hhmm(S.noListenUntil) : "🎧"}</button>
-      <button class="pill" id="spd" title="rýchlosť počúvania (klikni pre zmenu)">${(S.speed || 1) < 1 ? "🐢 " + Math.round(S.speed * 100) + " %" : "⏩ 100 %"}</button>
-      <button class="pill" id="mute" title="zvukové efekty">${S.mute ? "🔇" : "🔊"}</button>
+      <span title="Na sériu stačí jedno slovo denne">${icon("flame")} ${st}${S.freeze ? ' ❄️' + S.freeze : ""}</span>
+      <span>${icon("zap")} ${S.xp} XP</span>
+      <button id="nlt" class="${noListen() ? "off" : ""}" title="${noListen() ? "Bez počúvania do " + hhmm(S.noListenUntil) + " – klikni pre zapnutie" : "Teraz nemôžem počúvať (na 1 hodinu)"}">${icon(noListen() ? "headphone-off" : "headphones")}</button>
+      <button id="spd" title="Rýchlosť počúvania">${S.speed || 1}×</button>
+      <button id="mute" title="Zvukové efekty" aria-pressed="${!S.mute}">${icon(S.mute ? "volume-x" : "volume-2")}</button>
     </div>
   </header>
-  <div class="lvl"><b>Lv ${lv.l}</b> ${rank(lv.l)}<div class="bar"><i style="width:${lv.x / lv.need * 100}%"></i></div>${lv.x}/${lv.need} XP</div>
-  ${S.chest !== S.today ? `<button class="chest" id="chest"><span class="ic">🎁</span><div><b>Denná truhlica</b><br><small>Otvor si dnešnú odmenu</small></div></button>` : ""}
-  <div class="panel hero">
-    <div class="txt">
-      <h2>${!left ? "Celá tisícka je tvoja 🎉" : nt >= quota ? `Dnes hotovo: ${nt} ${plSlov(nt)} 🎉` : `Dnes: ${nt} / ${quota} nových slov`}</h2>
-      <p class="${atRisk ? "warn" : ""}">${atRisk ? `🔥 Stačí jedno slovo a udržíš ${st}-dňovú sériu` : back ? "Vitaj späť. Jedno krátke kolo a séria beží znova." : fresh ? `Kolo má asi 2 minúty${dw ? ` · pribalím ${Math.min(dw, V_REVIEWS)} na zopakovanie` : ""}` : dw ? "Nové slová na dnes máš. Ešte si osviež staršie." : "Nič nečaká. Zajtra pokračuj, alebo si pridaj."}</p>
-      <div class="bar"><i style="width:${quota ? Math.min(100, nt / quota * 100) : 100}%"></i></div>
-    </div>
-    <button class="btn red" id="go" ${!left && !dw ? "disabled" : ""}>${cta}</button>
+  <div class="overview">
+    <section class="daily">
+      <h2>${icon("target")} Dnešný cieľ</h2>
+      <div class="goal">${!left ? "Všetkých 1 000 slov" : `<strong>${nt} <span>/</span> ${quota}</strong> nových slov`}</div>
+      <div class="bar"><i style="width:${quota && left ? Math.min(100, nt / quota * 100) : 100}%"></i></div>
+      <p>${atRisk ? `Stačí jedno slovo a udržíš ${st}-dňovú sériu.` : back ? "Vitaj späť! Začni novú sériu." : fresh ? icon("clock-3") + ` Asi 2 minúty na kolo${dw ? ` · ${Math.min(dw, V_REVIEWS)} na zopakovanie` : ""}` : dw ? "Čas na zopakovanie slov." : "Dnešný cieľ máš splnený!"}</p>
+      <button class="btn red" id="go" ${!left && !dw ? "disabled" : ""}>${cta} ${icon("arrow-right")}</button>
+    </section>
+    <section class="progress panel">
+      <div class="metric"><h2>Môj postup</h2><span class="rank">${rank(lv.l)} · ${S.xp} XP</span></div>
+      <div class="metric"><b>Slovná zásoba</b><span>${kv} / ${vocab.length} slov</span></div>
+      <div class="bar"><i style="width:${kv / vocab.length * 100}%"></i></div>
+      <div class="metric"><b>Úroveň ${lv.l}</b><span>${lv.x} / ${lv.need} XP</span></div>
+      <div class="bar level"><i style="width:${lv.x / lv.need * 100}%"></i></div>
+      <div class="departure" title="${left && finish <= TRIP ? 'Odhad dokončenia ' + finish.toLocaleDateString('sk') : ''}">${icon("plane")} Do Číny <b>${dt} ${plDni(dt)}</b></div>
+      <button id="chest" ${S.chest === S.today ? "disabled" : ""}>${icon(S.chest === S.today ? "badge-check" : "gift")} ${S.chest === S.today ? "Odmena vyzdvihnutá" : "Denná truhlica"} ${S.chest === S.today ? "" : icon("chevron-right")}</button>
+    </section>
   </div>
-  <p class="trip">🇨🇳 Do Číny ${dt} ${plDni(dt)}${left ? finish <= TRIP ? ` · týmto tempom máš tisícku ${finish.toLocaleDateString("sk", {day: "numeric", month: "numeric"})}` : " · najužitočnejšie slová idú prvé" : ""}</p>
-  ${left ? `<button class="tease" id="sort"><span class="zh">✓</span><div><b>Preskoč, čo už vieš</b><br><small>Ťukni na známe slová a už ti ich nebudem učiť</small></div></button>` : ""}
-
-  <h3>Témy</h3>
-  <div class="sgroups">${topics.map(t => {
+  <div class="section-title" id="topics"><h2>Témy <small>${topics.length}</small></h2>
+  ${left ? `<button id="sort">${icon("list-checks")} Preskoč, čo už vieš</button>` : ""}</div>
+  <div class="sgroups topics">${topics.map(t => {
     const all = vocab.filter(v => v.g === t.id), k = all.filter(vKnown).length;
-    return `<button class="sgroup ${k === all.length ? "done" : ""}" data-t="${t.id}"><span class="gi">${t.i}</span><div class="gt"><b>${esc(t.t)}</b><small>${k}/${all.length} slov</small><div class="bar"><i style="width:${k / all.length * 100}%"></i></div></div></button>`;
+    return `<button class="sgroup ${k === all.length ? "done" : ""}" data-t="${t.id}">
+      ${topicBadge(t)}<div class="gt"><b>${esc(t.t)}</b><small>${k} / ${all.length} slov</small></div>
+      ${icon("chevron-right")}<div class="bar"><i style="width:${k / all.length * 100}%"></i></div></button>`;
   }).join("")}</div>
 
-  <h3>Keď máš chuť na viac</h3>
+  <h2 class="section-title" id="practice">Tréning</h2>
   <div class="modes">
-    <button class="mode" id="m-speed"><b>⚡ 60 sekúnd</b><span>Správne +1 s, chyba −3 s. Rekord: ${S.best}</span></button>
-    <button class="mode" id="v-ear"><b>👂 Počúvanie</b><span>${noListen() ? "🙉 Vypnuté do " + hhmm(S.noListenUntil) : "Počuješ slovo, vyber význam"}</span></button>
-    <button class="mode" id="v-say"><b>🗣️ Povedz to</b><span>Vidíš slovensky, povieš po čínsky</span></button>
-    <button class="mode" id="m-call"><b>📞 Hovor s ChatGPT</b><span>Rozhovor nahlas len s tvojimi slovami (cez tvoje predplatné)</span></button>
-    <button class="mode" id="m-col"><b>🀄 Zbierka</b><span>${chars.filter(c => tier("c:" + c.c) === 4).length} zlatých · ${ACH.filter(a => S.ach[a[0]]).length}/${ACH.length} odznakov</span></button>
+    <button class="mode" id="m-speed"><b>${icon("zap")} 60 sekúnd</b><span>Správne +1 s, chyba −3 s. Rekord: ${S.best}</span></button>
+    <button class="mode" id="v-ear"><b>${icon("headphones")} Počúvanie</b><span>${noListen() ? "🙉 Vypnuté do " + hhmm(S.noListenUntil) : "Počuješ slovo, vyber význam"}</span></button>
+    <button class="mode" id="v-say"><b>${icon("mic")} Povedz to</b><span>Vidíš slovensky, povieš po čínsky</span></button>
+    <button class="mode" id="m-call"><b>${icon("phone")} Hovor s ChatGPT</b><span>Rozhovor nahlas len s tvojimi slovami (cez tvoje predplatné)</span></button>
   </div>
 
   <details class="school" id="school" ${S.schoolOpen ? "open" : ""}><summary>📚 Škola: vety a znaky</summary>
@@ -543,6 +562,11 @@ function home() {
   <p class="trip center" id="timeTotal" style="margin-top:26px">${timeLine()}</p>
   <p class="hint" style="margin-top:10px"><button id="export" style="text-decoration:underline;color:var(--muted)">📤 exportovať postup a log</button> · <button id="reset" style="text-decoration:underline;color:var(--muted)">vymazať postup</button></p>`);
   go.onclick = () => wordRound({extra: !fresh && !dw});
+  document.querySelectorAll("[data-section]").forEach(button => button.onclick = () => {
+    const section = document.getElementById(button.dataset.section);
+    if (section === school) school.open = true;
+    section.scrollIntoView();
+  });
   sgo.onclick = smartSession;
   school.ontoggle = () => { S.schoolOpen = school.open; save(); };
   if (left) document.getElementById("sort").onclick = () => sortWords();
@@ -571,7 +595,7 @@ function home() {
   document.getElementById("m-blind").onclick = () => drawMode(true);
   document.getElementById("export").onclick = exportProgress;
   reset.onclick = () => { if (confirm("Naozaj vymazať celý postup?")) { clearInterval(studyTimer); localStorage.removeItem("hanzi-kscx01"); localStorage.removeItem(LOG_KEY); location.reload(); } };
-  keyHandler = e => { if (e.key === "Enter" && !go.disabled) go.click(); };
+  keyHandler = e => { if (e.key === "Enter" && e.target === document.body && !go.disabled) go.click(); };
   checkAch();
 }
 
@@ -712,7 +736,7 @@ function learnWords(list, then, topic) {
     const v = list[i], t = topics.find(x => x.id === v.g);
     $(`<div class="top"><button class="x" id="q">×</button><div class="bar"><i style="width:${i / list.length * 100}%"></i></div><span class="pill">${i + 1}/${list.length}</span></div>
     <div class="panel pop">
-      <p class="hint">${t.i} ${esc(t.t)}</p>
+      <p class="hint">${topicBadge(t)} ${esc(t.t)}</p>
       <div class="${v.zh.length > 2 ? "mid" : "big"} zh">${esc(v.zh)}</div>
       <div class="py">${esc(v.py)}</div>
       <div class="mean">${esc(v.sk)}${trEn(v)}</div>
@@ -756,7 +780,7 @@ function sortWords(from = 0) {
 function topicView(id) {
   const t = topics.find(x => x.id === id), all = vocab.filter(v => v.g === id), left = all.filter(v => !vKnown(v)).length;
   keyHandler = e => e.key === "Escape" && home();
-  $(`<div class="top"><button class="x" id="back">←</button><b>${t.i} ${esc(t.t)}</b><span class="pill" style="margin-left:auto">${all.length - left}/${all.length}</span></div>
+  $(`<div class="top"><button class="x" id="back">←</button><b>${topicBadge(t)} ${esc(t.t)}</b><span class="pill" style="margin-left:auto">${all.length - left}/${all.length}</span></div>
   ${left ? `<div class="next row" style="margin:0 0 16px"><button class="btn red" id="learn">Naučiť sa ${Math.min(left, V_ROUND)} z tejto témy</button></div>` : ""}
   <div class="ex slist">${all.map(v => `<button data-a="${v.a}" class="${vKnown(v) ? "kn" : ""}"><span class="st">${vKnown(v) ? "✓" : "○"}</span><span class="zh">${esc(v.zh)}</span><span class="m"><span class="p">${esc(v.py)}</span><span class="e">${esc(v.sk)}${trEn(v)}</span></span></button>`).join("")}</div>`);
   wirePlays(); back.onclick = home;

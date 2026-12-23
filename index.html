@@ -6,34 +6,21 @@
 <title>汉字 · KSCX01</title>
 <style>
 :root{
-  --paper:#f4efe6; --card:#fffdf8; --ink:#1d1a16; --muted:#8a8073; --line:#e3dacb;
-  --red:#c8361f; --red-soft:#f6e1da; --green:#2f7d4f; --green-soft:#dcefe2; --gold:#c99a2e; --gold-soft:#f7ecd0;
+  --paper:#f7f8fa; --card:#ffffff; --ink:#192531; --muted:#606c7a; --line:#e4e8ec;
+  --red:#d83d30; --red-soft:#ffeae6; --green:#2f7d4f; --green-soft:#dcefe2; --gold:#c99a2e; --gold-soft:#f7ecd0;
   --bronze:#b5743c; --silver:#8f9aa5;
   --zh:"Noto Serif CJK SC","Noto Sans CJK SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Manrope Variable",system-ui,-apple-system,"Segoe UI",sans-serif}
 body{min-height:100vh;display:flex;justify-content:center}
 #app{width:100%;max-width:760px;padding:20px 18px 60px}
 .zh{font-family:var(--zh)}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 button[disabled]{cursor:default;opacity:.55}
-header{display:flex;align-items:center;gap:14px;margin-bottom:10px}
 .seal{width:44px;height:44px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:var(--zh);font-size:24px;transform:rotate(-4deg);box-shadow:0 2px 0 #8f2413;flex:none}
-header h1{font-size:18px;margin:0;font-weight:650}
-header .sub{font-size:13px;color:var(--muted)}
-.stats{margin-left:auto;display:flex;gap:8px;align-items:center}
 .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pill.hot{border-color:var(--red);color:var(--red);font-weight:700}
-.lvl{display:flex;align-items:center;gap:10px;margin:0 0 20px;font-size:13px;color:var(--muted)}
-.lvl b{color:var(--ink);font-size:14px}
-.lvl .bar{flex:1;margin:0}
-.lvl .bar i{background:var(--gold)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.hero .txt{flex:1;min-width:220px}
-.hero h2{margin:0 0 4px;font-size:22px}
-.hero p{margin:0;color:var(--muted);font-size:14px}
 .warn{color:var(--red)!important;font-weight:600}
 .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
 .bar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
@@ -59,9 +46,6 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
 .mode:hover{border-color:var(--ink);transform:translateY(-2px)}
 .mode b{display:block;margin-bottom:2px}
 .mode span{font-size:13px;color:var(--muted)}
-.chest{background:var(--gold-soft);border:2px dashed var(--gold);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-bottom:12px;animation:wob 2.4s infinite}
-.chest .ic{font-size:36px}
-@keyframes wob{0%,90%,100%{transform:none}93%{transform:rotate(-1.5deg)}96%{transform:rotate(1.5deg)}}
 .tease{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:12px;padding:12px 14px;margin-top:12px;display:flex;align-items:center;gap:12px;width:100%;text-align:left}
 .tease .zh{font-size:30px}
 .tease small{color:var(--muted)}
@@ -148,10 +132,10 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
 .float{position:fixed;font-weight:800;color:var(--gold);pointer-events:none;z-index:40;font-size:20px;animation:fl 1s forwards;text-shadow:0 1px 0 #fff}
 @keyframes fl{to{transform:translateY(-60px);opacity:0}}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:45}
-.modal{position:fixed;inset:0;background:#1d1a1699;display:grid;place-items:center;z-index:60;animation:pop .2s}
+.modal{position:fixed;inset:0;background:#19253199;display:grid;place-items:center;z-index:60;animation:pop .2s}
 .modal .panel{max-width:380px;width:90%;text-align:center;padding:30px 24px}
 .modal .huge{font-size:70px;line-height:1}
-.draw{width:min(300px,80vw);height:min(300px,80vw);margin:14px auto 0;border:2px solid var(--line);border-radius:16px;background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23e3dacb' stroke-width='.6' stroke-dasharray='2 2'%3E%3Cline x1='0' y1='0' x2='100' y2='100'/%3E%3Cline x1='100' y1='0' x2='0' y2='100'/%3E%3Cline x1='50' y1='0' x2='50' y2='100'/%3E%3Cline x1='0' y1='50' x2='100' y2='50'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%;touch-action:none;cursor:crosshair}
+.draw{width:min(300px,80vw);height:min(300px,80vw);margin:14px auto 0;border:2px solid var(--line);border-radius:16px;background:#ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23e3dacb' stroke-width='.6' stroke-dasharray='2 2'%3E%3Cline x1='0' y1='0' x2='100' y2='100'/%3E%3Cline x1='100' y1='0' x2='0' y2='100'/%3E%3Cline x1='50' y1='0' x2='50' y2='100'/%3E%3Cline x1='0' y1='50' x2='100' y2='50'/%3E%3C/g%3E%3C/svg%3E") center/100% 100%;touch-action:none;cursor:crosshair}
 .draw.ok{border-color:var(--green)}
 .draw.bad{border-color:var(--red)}
 .anim{width:180px;height:180px;margin:10px auto 0;display:none}
@@ -209,10 +193,155 @@ h3{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)
 .vsort .zh{font-size:26px}
 .school{margin-top:32px;border-top:1px solid var(--line);padding-top:14px}
 .school summary{cursor:pointer;color:var(--muted);font-weight:600;padding:6px 0}
-@media (max-width:480px){.opts{grid-template-columns:1fr}.stats .pill.xp{display:none}}
+@media (max-width:480px){.opts{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="design.css">
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-book-open" viewBox="0 0 24 24">  <path d="M12 5v16" />
+  <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />
+</symbol>
+<symbol id="i-dumbbell" viewBox="0 0 24 24">  <path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z" />
+  <path d="m2.5 21.5 1.4-1.4" />
+  <path d="m20.1 3.9 1.4-1.4" />
+  <path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z" />
+  <path d="m9.6 14.4 4.8-4.8" />
+</symbol>
+<symbol id="i-graduation-cap" viewBox="0 0 24 24">  <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />
+  <path d="M22 10v6" />
+  <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+</symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24">  <path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" />
+  <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" />
+  <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" />
+  <path d="M4 22h16" />
+  <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" />
+  <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" />
+</symbol>
+<symbol id="i-flame" viewBox="0 0 24 24">  <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4" />
+</symbol>
+<symbol id="i-zap" viewBox="0 0 24 24">  <path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z" />
+</symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24">  <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+</symbol>
+<symbol id="i-headphone-off" viewBox="0 0 24 24">  <path d="M21 14h-1.343" />
+  <path d="M9.128 3.47A9 9 0 0 1 21 12v3.343" />
+  <path d="m2 2 20 20" />
+  <path d="M20.414 20.414A2 2 0 0 1 19 21h-1a2 2 0 0 1-2-2v-3" />
+  <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 2.636-6.364" />
+</symbol>
+<symbol id="i-volume-2" viewBox="0 0 24 24">  <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+  <path d="M16 9a5 5 0 0 1 0 6" />
+  <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+</symbol>
+<symbol id="i-volume-x" viewBox="0 0 24 24">  <path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" />
+  <path d="m16.5 14.5 5-5" />
+  <path d="m16.5 9.5 5 5" />
+</symbol>
+<symbol id="i-target" viewBox="0 0 24 24">  <circle cx="12" cy="12" r="10" />
+  <circle cx="12" cy="12" r="6" />
+  <circle cx="12" cy="12" r="2" />
+</symbol>
+<symbol id="i-clock-3" viewBox="0 0 24 24">  <circle cx="12" cy="12" r="10" />
+  <path d="M12 6v6h4" />
+</symbol>
+<symbol id="i-plane" viewBox="0 0 24 24">  <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2" />
+</symbol>
+<symbol id="i-gift" viewBox="0 0 24 24">  <path d="M12 7v14" />
+  <path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
+  <path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5" />
+  <rect x="3" y="7" width="18" height="4" rx="1" />
+</symbol>
+<symbol id="i-chevron-right" viewBox="0 0 24 24">  <path d="m9 18 6-6-6-6" />
+</symbol>
+<symbol id="i-list-checks" viewBox="0 0 24 24">  <path d="M13 5h8" />
+  <path d="M13 12h8" />
+  <path d="M13 19h8" />
+  <path d="m3 17 2 2 4-4" />
+  <path d="m3 7 2 2 4-4" />
+</symbol>
+<symbol id="i-puzzle" viewBox="0 0 24 24">  <path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z" />
+</symbol>
+<symbol id="i-soup" viewBox="0 0 24 24">  <path d="M11.248 3c.273.1.808.53.747 1.36-.05.83-.938 1.2-.989 2.02-.06.78.333 1.24.727 1.62" />
+  <path d="M16.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.725 1.62" />
+  <path d="M19.5 12 22 6" />
+  <path d="M4 12a1 1 0 0 0-.99 1.133A9 9 0 0 0 12 21a9 9 0 0 0 8.99-7.867A1 1 0 0 0 20 12z" />
+  <path d="M6.252 3c.268.1.794.53.745 1.36-.06.83-.923 1.2-.993 2.02-.05.78.338 1.24.735 1.62" />
+  <path d="M7 21h10" />
+</symbol>
+<symbol id="i-shopping-bag" viewBox="0 0 24 24">  <path d="M16 10a4 4 0 0 1-8 0" />
+  <path d="M3.103 6.034h17.794" />
+  <path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z" />
+</symbol>
+<symbol id="i-train-front" viewBox="0 0 24 24">  <path d="M8 3.1V7a4 4 0 0 0 8 0V3.1" />
+  <path d="m9 15-1-1" />
+  <path d="m15 15 1-1" />
+  <path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z" />
+  <path d="m8 19-2 3" />
+  <path d="m16 19 2 3" />
+</symbol>
+<symbol id="i-bed-double" viewBox="0 0 24 24">  <path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8" />
+  <path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" />
+  <path d="M12 4v6" />
+  <path d="M2 18h20" />
+</symbol>
+<symbol id="i-messages-square" viewBox="0 0 24 24">  <path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+  <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />
+</symbol>
+<symbol id="i-heart-pulse" viewBox="0 0 24 24">  <path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />
+  <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+</symbol>
+<symbol id="i-hash" viewBox="0 0 24 24">  <line x1="4" x2="20" y1="9" y2="9" />
+  <line x1="4" x2="20" y1="15" y2="15" />
+  <line x1="10" x2="8" y1="3" y2="21" />
+  <line x1="16" x2="14" y1="3" y2="21" />
+</symbol>
+<symbol id="i-calendar-days" viewBox="0 0 24 24">  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+  <path d="M8 13h.01" />
+  <path d="M12 13h.01" />
+  <path d="M16 13h.01" />
+  <path d="M8 17h.01" />
+  <path d="M12 17h.01" />
+  <path d="M16 17h.01" />
+</symbol>
+<symbol id="i-footprints" viewBox="0 0 24 24">  <path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0" />
+  <path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0" />
+  <path d="M16 17h4" />
+  <path d="M4 13h4" />
+</symbol>
+<symbol id="i-mountain-snow" viewBox="0 0 24 24">  <path d="m4.557 12.585 3.161 3.1a1 1 0 0 0 1.475-.082l1.835-2.248a1 1 0 0 1 1.49-.068l1.407 1.438a1 1 0 0 0 1.347.076l3.821-3.114" />
+  <path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.06.135-6 17A1 1 0 0 0 3.001 21h18a1 1 0 0 0 .941-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z" />
+</symbol>
+<symbol id="i-users-round" viewBox="0 0 24 24">  <path d="M18 21a8 8 0 0 0-16 0" />
+  <circle cx="10" cy="8" r="5" />
+  <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+</symbol>
+<symbol id="i-smile" viewBox="0 0 24 24">  <path d="M15 10V9" />
+  <path d="M16.472 15a6 6 0 0 1-8.943 0" />
+  <path d="M9 10V9" />
+  <circle cx="12" cy="12" r="10" />
+</symbol>
+<symbol id="i-link-2" viewBox="0 0 24 24">  <path d="M9 17H7A5 5 0 0 1 7 7h2" />
+  <path d="M15 7h2a5 5 0 1 1 0 10h-2" />
+  <line x1="8" x2="16" y1="12" y2="12" />
+</symbol>
+<symbol id="i-mic" viewBox="0 0 24 24">  <path d="M12 19v3" />
+  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+  <rect x="9" y="2" width="6" height="13" rx="3" />
+</symbol>
+<symbol id="i-phone" viewBox="0 0 24 24">  <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" />
+</symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24">  <path d="M5 12h14" />
+  <path d="m12 5 7 7-7 7" />
+</symbol>
+<symbol id="i-badge-check" viewBox="0 0 24 24">  <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" />
+  <path d="m16 9-5.5 5.5L8 12" />
+</symbol>
+</svg>
 <div id="app"></div>
 <div id="toasts"></div>
 <canvas id="fx"></canvas>
